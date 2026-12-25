@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060a18">
+<title>灵遇模拟器 - 王者荣耀世界居所助手</title>
+<link rel="icon" href="img/cur_shell.webp">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#060a18;overscroll-behavior:none}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:#dfe6f5;user-select:none;
+  touch-action:manipulation;-webkit-touch-callout:none}
+.ex-num input.val{user-select:text;-webkit-user-select:text}
+img{pointer-events:none}
+.outfit-card{pointer-events:auto}
+#viewport{position:fixed;inset:0;overflow:hidden;background:#060a18}
+/* ============ 竖屏横置提示 ============ */
+#rotate-tip{position:fixed;inset:0;z-index:999;background:linear-gradient(180deg,#0b1428,#060a18);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:38px}
+#rotate-tip.show{display:flex}
+#rotate-tip .phone{width:66px;height:110px;border:3px solid #a9bce0;border-radius:14px;position:relative;
+  animation:rotphone 2.2s ease-in-out infinite;box-shadow:0 0 30px rgba(120,160,230,.25)}
+#rotate-tip .phone::before{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);
+  width:24px;height:4px;border-radius:2px;background:#a9bce0}
+#rotate-tip .phone::after{content:"";position:absolute;left:50%;bottom:7px;transform:translateX(-50%);
+  width:11px;height:11px;border-radius:50%;background:#a9bce0}
+@keyframes rotphone{0%,18%{transform:rotate(0deg)}52%,68%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}
+#rotate-tip .t1{font-size:30px;font-weight:600;color:#fff;letter-spacing:3px}
+#rotate-tip .t2{font-size:19px;color:#8fa0c0;letter-spacing:2px;margin-top:-22px}
+#rotate-tip .t3{display:flex;align-items:center;gap:8px;font-size:16px;color:#5c6884}
+#rotate-tip .t3 svg{width:20px;height:20px}
+#rotate-tip .rot-go{margin-top:10px;font-size:15px;color:#7d8db0;border:1px solid rgba(150,170,220,.3);
+  border-radius:999px;padding:9px 22px;cursor:pointer;transition:.15s}
+#rotate-tip .rot-go:hover{color:#fff;border-color:rgba(190,208,245,.6)}
+/* ============ 资源加载读条 ============ */
+#loader{position:fixed;inset:0;z-index:998;background:linear-gradient(180deg,#0b1428,#060a18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#loader .ld-logo{width:120px;height:120px;border-radius:50%;background:url(img/cur_shell.webp) center/contain no-repeat;
+  animation:ldpulse 1.6s ease-in-out infinite;box-shadow:0 0 40px rgba(120,160,230,.3)}
+@keyframes ldpulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+#loader .ld-t1{font-size:30px;font-weight:600;color:#fff;letter-spacing:3px}
+#loader .ld-t2{font-size:16px;color:#8fa0c0;letter-spacing:2px}
+#loader .ld-bar{width:420px;max-width:72vw;height:10px;border-radius:999px;background:rgba(150,170,220,.14);
+  border:1px solid rgba(150,170,220,.25);overflow:hidden}
+#loader .ld-fill{height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#6f8ce0,#a9bce0,#ffe6ad);transition:width .2s ease}
+#loader .ld-pct{font-size:15px;color:#5c6884;letter-spacing:1px}
+.bgfill{position:absolute;inset:-40px;background:url(img/bg.jpg) center/cover;filter:blur(36px) brightness(.72)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.bgimg{position:absolute;inset:0;background:url(img/bg.jpg) center/cover no-repeat}
+.stars{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#d8e6ff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.12}50%{opacity:.85}}
+/* ============ 顶栏 ============ */
+.topbar{position:absolute;left:0;top:0;width:1920px;height:80px}
+.back{position:absolute;left:16px;top:24px;display:flex;align-items:center;gap:10px;cursor:pointer;z-index:5}
+.back svg{width:32px;height:32px;color:#fff}
+.back .tt{font-size:30px;font-weight:500;color:#fff;letter-spacing:2px;margin-left:2px}
+.back:hover .tt,.back:hover svg{color:#ffe6ad}
+.curs{position:absolute;right:26px;top:14px;display:flex;align-items:center;gap:26px;z-index:5}
+.cur{display:flex;align-items:center}
+.cur img{height:48px;width:auto}
+.cur .n{font-size:24px;color:#fff;margin:0 10px 0 8px;font-weight:500;min-width:40px}
+.plus{width:40px;height:40px;border-radius:8px;border:1.5px solid rgba(220,232,255,.45);background:rgba(18,28,52,.35);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.plus svg{width:22px;height:22px;color:#e8eefb}
+.plus:hover{background:rgba(90,120,190,.45)}
+/* ============ 左侧 ============ */
+.tabs{position:absolute;left:75px;top:150px;display:flex;align-items:center;gap:12px}
+.kbd{width:30px;height:30px;border-radius:5px;background:rgba(14,21,40,.72);border:1px solid rgba(150,170,220,.3);
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#aeb9d4}
+.tab{font-size:22px;color:#8a93ad;padding:0 10px 10px;position:relative;cursor:pointer;letter-spacing:1px}
+.tab.on{color:#fff;font-weight:600}
+.tab.on::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(232,197,104,0),#e8c568,rgba(232,197,104,0))}
+.outfit-card{position:absolute;left:68px;top:238px;width:340px;border-radius:4px;cursor:pointer;transition:.2s;
+  border:1px solid rgba(232,197,104,.55);box-shadow:0 0 14px rgba(232,197,104,.18)}
+.outfit-card:hover{filter:brightness(1.12);transform:translateY(-2px)}
+/* ============ 中央角色 ============ */
+#charimg{position:absolute;left:757px;top:148px;height:836px;filter:drop-shadow(0 18px 26px rgba(0,10,30,.45))}
+.charshadow{position:absolute;left:720px;top:946px;width:480px;height:60px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(6,12,28,.55),transparent)}
+/* ============ 右侧信息 ============ */
+.remain{position:absolute;right:26px;top:136px;display:flex;align-items:center;gap:8px;font-size:22px;color:#d5deee}
+.remain svg{width:24px;height:24px;color:#c6d2ea}
+.title{position:absolute;right:22px;top:184px;font-size:76px;font-weight:900;color:#fff;letter-spacing:6px;
+  text-shadow:0 3px 18px rgba(0,16,50,.55)}
+.tags{position:absolute;right:26px;top:290px;display:flex;gap:8px}
+.tag{font-size:18px;padding:4px 12px;border-radius:4px;letter-spacing:1px}
+.tag.t1{background:rgba(88,68,22,.55);color:#ffd873;border:1px solid rgba(255,216,115,.5);
+  text-shadow:0 0 5px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
+.tag.t2{background:rgba(76,60,104,.55);color:#cfa8f5;border:1px solid rgba(207,168,245,.45);
+  text-shadow:0 0 5px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
+.tag.t3{background:rgba(38,52,88,.8);color:#9fb0d0;padding:4px 10px}
+.subtitle{position:absolute;right:26px;top:338px;font-size:20px;color:#93a0ba;letter-spacing:2px}
+.rbtns{position:absolute;right:26px;top:412px;width:92px;display:flex;flex-direction:column;align-items:center}
+.rbtn{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.15s}
+.rbtn img{height:52px;width:auto}
+.rbtn span{font-size:21px;color:#e5ebf7;margin-top:4px}
+.rbtn:hover{transform:scale(1.07)}
+.rbtn:hover > span{color:#ffe6ad}
+.rprog{font-size:20px;color:#c8d2e6;margin:5px 0 1px}
+.pack-tip{position:absolute;right:calc(100% + 12px);top:26px;background:#f5f6f4;font-size:18px;
+  padding:9px 14px;border-radius:6px;white-space:nowrap;cursor:pointer;animation:floaty 2.4s ease-in-out infinite;
+  box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.pack-tip .g{color:#caa14a}
+.pack-tip .d{color:#2a2a2a}
+.pack-tip::after{content:"";position:absolute;right:-7px;top:50%;transform:translateY(-50%);
+  border:7px solid transparent;border-left-color:#f5f6f4;border-right:0}
+@keyframes floaty{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 5px))}}
+.rbtn.hl{margin-top:24px;user-select:none}
+.rbtn.hl img{filter:drop-shadow(0 0 10px rgba(242,215,138,.85)) drop-shadow(0 0 26px rgba(242,180,80,.4))}
+.rbtn.hl:hover{transform:none}
+.rbtn.hl:hover > span{color:#e5ebf7}
+.pack-tip{user-select:none}
+/* ============ 底部 ============ */
+.bl{position:absolute;left:42px;top:930px;display:flex;gap:34px}
+.cbx{display:flex;align-items:center;gap:9px;font-size:20px;color:#d5deee;cursor:pointer}
+.cbx i{width:22px;height:22px;border-radius:50%;border:2px solid #9aa5bd;display:flex;align-items:center;justify-content:center;transition:.15s}
+.cbx i svg{width:12px;height:12px;color:#3a2c0e;display:none}
+.cbx.on i{background:#e8c568;border-color:#e8c568}
+.cbx.on i svg{display:block}
+.home-mark{position:absolute;left:16px;bottom:14px;font-size:17px;font-weight:600;letter-spacing:1px;
+  color:#a9bce0;cursor:pointer;text-shadow:0 1px 6px rgba(0,10,30,.8)}
+.home-mark:hover{color:#ffe6ad}
+.simbtns{position:absolute;left:42px;top:972px;display:flex;gap:14px}
+.smbtn{font-size:16px;color:#c8d2e6;background:rgba(13,20,40,.55);border:1px solid rgba(150,175,225,.3);
+  border-radius:999px;padding:7px 18px;cursor:pointer;font-family:inherit;transition:.15s;user-select:none}
+.smbtn:hover{border-color:rgba(190,208,245,.6);color:#fff}
+.smbtn.lucky.on{background:linear-gradient(180deg,#fff2c8,#efc96c);color:#6c4a12;
+  border-color:rgba(255,238,190,.85);font-weight:600;box-shadow:0 0 14px rgba(240,200,100,.35)}
+.links{position:absolute;right:26px;top:786px;display:flex;gap:14px}
+.lnk{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:#d5deee;cursor:pointer;
+  background:rgba(13,20,40,.55);border:1px solid rgba(150,175,225,.3);border-radius:999px;padding:8px 18px;transition:.15s}
+.lnk svg{width:20px;height:20px;color:#c6d2ea}
+.lnk:hover{border-color:rgba(190,208,245,.6);background:rgba(30,42,75,.65)}
+.guarantee{position:absolute;right:26px;top:848px;font-size:21px;color:#eef2fa;letter-spacing:1px;
+  text-shadow:0 2px 8px rgba(0,10,30,.6)}
+.guarantee b{color:#ffe6ad;font-weight:700}
+.pulls{position:absolute;right:26px;top:898px;display:flex;gap:16px}
+.pbtn{width:300px;height:78px;border-radius:10px;font-size:26px;font-weight:600;letter-spacing:2px;
+  display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:.15s;font-family:inherit}
+.pbtn img{height:38px;width:auto}
+.pbtn .c{font-size:24px;font-weight:700}
+.pbtn.silver{background:linear-gradient(180deg,#eef4fc,#c6d5ea);color:#3d4c69;border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 4px 16px rgba(10,20,45,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+.pbtn.gold{background:linear-gradient(180deg,#fff2c8,#efc96c);color:#6c4a12;border:1px solid rgba(255,238,190,.8);
+  box-shadow:0 4px 24px rgba(240,200,100,.35),inset 0 1px 0 rgba(255,255,255,.85)}
+.pbtn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.pbtn:active{transform:translateY(1px)}
+.pbtn.dis{filter:grayscale(.7) brightness(.75);cursor:not-allowed;transform:none}
+.pbtn.lack .c{color:#e85454;font-weight:700}
+.pbtn.previewing{color:#fff;filter:grayscale(.45) brightness(.82);cursor:not-allowed}
+.pbtn.previewing:hover{transform:none;filter:grayscale(.45) brightness(.82)}
+.preview-txt{display:none;font-size:36px;font-weight:600;color:#fff;letter-spacing:5px;
+  text-shadow:0 2px 8px rgba(0,10,30,.6);align-self:center}
+.pulls.previewing{align-items:center}
+.pulls.previewing .pbtn{display:none}
+.pulls.previewing .preview-txt{display:block}
+#buy-price.lack{color:#c9341f;font-weight:700}
+.hints{position:absolute;right:26px;bottom:16px;display:flex;align-items:center;gap:10px;font-size:16px;color:#8fa0c0}
+.hints svg{width:22px;height:22px}
+.hints .kbd{width:auto;height:24px;padding:0 8px;font-size:14px}
+/* ============ 通用深色弹窗 ============ */
+.dmask{position:absolute;inset:0;background:rgba(6,10,20,.6);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;flex-direction:column;z-index:110}
+.dmask.show{display:flex}
+.dpanel{width:1240px;max-height:900px;background:rgba(23,32,58,.97);border:1px solid rgba(140,165,220,.22);
+  border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;
+  animation:pop .18s ease-out;position:relative}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.dhead{display:flex;align-items:center;padding:20px 28px;border-bottom:1px solid rgba(140,165,220,.15);flex:none}
+.dhead .t{font-size:26px;font-weight:600;letter-spacing:2px;color:#fff}
+.dx{margin-left:auto;width:36px;height:36px;border-radius:8px;border:1px solid rgba(150,170,220,.3);background:none;
+  color:#aeb9d4;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dx svg{width:16px;height:16px}
+.dx:hover{color:#fff;border-color:rgba(180,200,240,.55)}
+.dbody{padding:26px 30px;overflow-y:auto}
+.dbody::-webkit-scrollbar{width:8px}
+.dbody::-webkit-scrollbar-thumb{background:rgba(120,150,220,.3);border-radius:4px}
+.esc-hint{display:none;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#8fa0c0;
+  padding:4px 0 16px;margin-top:auto}
+.esc-hint.show{display:flex}
+.esc-hint .kbd{width:auto;height:22px;padding:0 7px;font-size:13px}
+.dmask .esc-hint.out{position:static;transform:none;z-index:6;
+  cursor:pointer;padding:7px 16px;margin-top:18px;border-radius:8px;transition:.15s;user-select:none;flex:none}
+.dmask .esc-hint.out:hover{color:#fff;background:rgba(30,42,75,.55)}
+.dmask .esc-hint.out:hover .kbd{border-color:rgba(255,230,173,.7);color:#ffe6ad}
+.secbar{background:rgba(255,255,255,.06);border-radius:6px;padding:9px 16px;font-size:20px;font-weight:600;
+  color:#e8eefb;margin-bottom:14px}
+.rules-txt{font-size:19px;line-height:2.05;color:#c2cde6}
+.rules-txt .g{color:#f2d78a}.rules-txt .p{color:#cfa8f5}.rules-txt .b{color:#93bdf5}
+.rates{display:flex;gap:44px;margin-top:6px}
+.rate{display:flex;align-items:center;gap:10px;font-size:20px}
+.rate i{width:4px;height:26px;border-radius:2px}
+.rate .rn{font-size:22px;font-weight:600}
+.rate.g i{background:#f2c268}.rate.g .rn{color:#f2d78a}
+.rate.p i{background:#b678f0}.rate.p .rn{color:#cfa8f5}
+.rate.b i{background:#5f9df0}.rate.b .rn{color:#93bdf5}
+.simnote{margin-top:18px;font-size:15px;line-height:1.9;color:#7c89a6}
+.dwrap{display:flex;min-height:420px}
+.side{width:210px;flex:none;border-right:1px solid rgba(140,165,220,.13);padding:14px 0}
+.side .si{font-size:19px;color:#aeb9d4;padding:12px 22px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.side .si.on{color:#fff;background:linear-gradient(90deg,rgba(232,197,104,.16),transparent);border-left:3px solid #e8c568}
+.side .si.sub{padding-left:44px;font-size:18px}
+.mcont{flex:1;padding:24px 28px;overflow-y:auto;max-height:760px;display:flex;flex-direction:column}
+.mcont::-webkit-scrollbar{width:8px}
+.mcont::-webkit-scrollbar-thumb{background:rgba(120,150,220,.3);border-radius:4px}
+.mcont .hfoot{margin-top:auto}
+/* 次数奖励 */
+.ms-head{text-align:center;font-size:21px;color:#c8d2e6;line-height:1.9}
+.ms-head b{color:#f2d78a;font-size:26px;font-weight:700}
+.ms-row{display:flex;gap:22px;justify-content:center;margin-top:30px}
+.ms{width:240px;background:rgba(255,255,255,.045);border:1px solid rgba(140,165,220,.16);border-radius:10px;
+  padding:22px 0 20px;text-align:center;position:relative}
+.ms .need{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#232f52;border:1px solid rgba(160,180,230,.4);
+  border-radius:16px;padding:4px 18px;font-size:18px;white-space:nowrap;color:#dfe6f5}
+.ms img{height:92px;width:auto;margin:12px 0 6px}
+.ms .cnt{font-size:16px;color:#f2d78a;margin-bottom:12px}
+.claim{width:150px;border:none;border-radius:7px;padding:9px 0;font-size:18px;font-weight:600;cursor:pointer;
+  background:linear-gradient(180deg,#fff2c8,#efc96c);color:#6c4a12;font-family:inherit}
+.claim:disabled{background:rgba(120,132,160,.35);color:#9aa5bd;cursor:not-allowed}
+.ms.done{border-color:rgba(232,197,104,.45)}
+/* 记录 */
+.htable{width:100%;border-collapse:collapse}
+.htable th{font-size:18px;font-weight:600;color:#aeb9d4;text-align:left;padding:10px 18px;
+  background:rgba(255,255,255,.05);border-bottom:1px solid rgba(140,165,220,.14)}
+.htable th:nth-child(2),.htable td:nth-child(2){text-align:center;width:150px}
+.htable th:nth-child(3),.htable td:nth-child(3){width:300px}
+.htable td{font-size:18px;padding:13px 18px;border-bottom:1px solid rgba(140,165,220,.07);color:#dfe6f5}
+.htable td.nm{font-weight:500}
+.htable tr.gold td.nm{color:#f2d78a}
+.htable tr.purple td.nm{color:#cfa8f5}
+.htable tr.blue td.nm{color:#93bdf5}
+.htable td.ct{color:#c8d2e6}
+.htable td.tm{color:#8fa0c0;font-size:16px}
+.htable .dup{display:inline-block;margin-left:9px;font-size:13px;padding:2px 9px;border-radius:4px;
+  background:rgba(150,110,200,.22);color:#cfa8f5;border:1px solid rgba(200,160,255,.32);vertical-align:2px}
+.hpage{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:16px;font-size:17px;color:#c8d2e6}
+.hpage button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(150,170,220,.35);background:rgba(30,42,75,.5);
+  color:#dfe6f5;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hpage button:hover:not(:disabled){background:rgba(60,85,140,.5)}
+.hpage button:disabled{opacity:.35;cursor:not-allowed}
+.hempty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#7c89a6;font-size:19px;padding:40px 0;min-height:300px}
+.hfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.hfoot.center{justify-content:center}
+.hfoot.center span{font-size:14px;color:#56617a}
+.hspace{height:26px;flex:none}
+.hfoot span{font-size:14px;color:#56617a}
+.dbtn{border:1px solid rgba(220,110,110,.5);background:rgba(160,50,50,.18);color:#e89a9a;border-radius:6px;
+  padding:7px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.dbtn:hover{background:rgba(160,50,50,.32)}
+/* 折扣礼包弹窗（深色 + 浅色卡片） */
+.lpanel{width:1180px;background:rgba(18,26,50,.94);border:1px solid rgba(140,165,220,.25)}
+.lpanel .lbody{padding:30px 30px 22px;display:flex;gap:28px;justify-content:center}
+.packc{width:300px;cursor:pointer;position:relative;transition:.18s;border-radius:10px;overflow:hidden;flex:none}
+.packc img{width:100%;display:block}
+.packc:hover{transform:translateY(-5px);box-shadow:0 14px 40px rgba(80,120,220,.3)}
+.packc .veil{position:absolute;inset:0;background:rgba(30,40,70,.62);display:none;align-items:center;justify-content:center}
+.packc .veil span{border:2px solid #fff;color:#fff;font-size:22px;padding:8px 22px;border-radius:8px;letter-spacing:4px}
+.packc.bought{filter:grayscale(.55)}
+.packc.bought .veil{display:flex}
+.lnote{text-align:center;font-size:19px;color:#aeb9d4;padding:0 0 20px;letter-spacing:2px}
+/* 兑换（璇晶→晶珀） */
+.ex-panel{width:780px}
+.ex-main{display:flex;align-items:center;justify-content:center;gap:60px;padding:34px 0 10px}
+.ex-card{width:150px;text-align:center}
+.ex-card .frame{width:150px;height:170px;border-radius:10px;border:1px solid rgba(232,197,104,.55);
+  background:linear-gradient(180deg,rgba(40,52,90,.6),rgba(80,70,30,.35));display:flex;align-items:center;justify-content:center}
+.ex-card .frame img{height:96px;width:auto}
+.ex-card .nm{font-size:21px;color:#e8eefb;margin-top:10px}
+.ex-arrow{font-size:44px;color:#c8d2e6}
+.ex-num{display:flex;align-items:center;justify-content:center;gap:14px;font-size:20px;color:#c8d2e6;margin:20px 0 8px}
+.ex-num .val{background:rgba(10,16,34,.85);border-radius:6px;padding:6px 26px;font-size:24px;color:#fff;min-width:90px;text-align:center}
+.ex-num input.val{width:118px;min-width:0;padding:6px 10px;border:1px solid rgba(150,175,225,.35);outline:none;
+  font-family:inherit;caret-color:#ffe6ad;-moz-appearance:textfield;appearance:textfield}
+.ex-num input.val:focus{border-color:rgba(255,230,173,.7);box-shadow:0 0 0 2px rgba(255,230,173,.15)}
+.ex-num input.val::-webkit-outer-spin-button,.ex-num input.val::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ex-slider{display:flex;align-items:center;gap:12px;padding:8px 30px}
+.ex-slider .sbtn{width:58px;height:46px;border-radius:8px;border:1px solid rgba(150,170,220,.35);background:rgba(30,42,75,.5);
+  color:#c8d2e6;font-size:17px;cursor:pointer;font-family:inherit}
+.ex-slider .sbtn:hover{background:rgba(60,85,140,.5)}
+.ex-slider input[type=range]{flex:1;height:6px;-webkit-appearance:none;background:rgba(120,140,190,.35);border-radius:3px;outline:none}
+.ex-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:3px solid #8fa8d8;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ex-btns{display:flex;gap:22px;justify-content:center;padding:24px 0 8px}
+.ex-btns .pbtn{width:260px;height:66px;font-size:23px}
+/* 璇晶充值 */
+.buy-text{font-size:20px;color:#c8d2e6;text-align:center;line-height:1.9;padding:6px 20px 0;white-space:nowrap}
+.buy-text b{color:#f2d78a;font-weight:600}
+.buy-img{display:flex;justify-content:center;margin:16px 0 2px}
+.buy-img img{width:340px}
+.buy-pack{position:absolute;right:26px;bottom:16px;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
+.buy-pack img{height:42px;width:auto;filter:drop-shadow(0 0 8px rgba(242,215,138,.6))}
+.buy-pack span{font-size:16px;color:#e5ebf7;margin-top:2px}
+.buy-pack:hover span{color:#ffe6ad}
+/* 购买窗口右下角礼包的限时特惠气泡：复用 .pack-tip 的浅色气泡+右侧小三角风格 */
+/* 气泡挂在 body 下用 fixed 定位（突破弹窗 overflow:hidden 截断），由 JS 按舞台缩放换算坐标 */
+#buy-pack-tip{position:fixed;right:auto;left:0;top:0;font-size:15px;padding:7px 12px;z-index:120;margin:0;display:none;animation:none}
+#buy-pack-tip::after{right:auto;left:-7px;border:7px solid transparent;border-left:0;border-right-color:#f5f6f4}
+#buy-pack-tip{user-select:none}
+.rc-panel{width:1160px}
+.rc-grid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:8px 0 4px}
+.rc-card{cursor:pointer;border-radius:10px;overflow:hidden;transition:.16s;position:relative}
+.rc-card img{display:block;height:200px;width:auto}
+.rc-card:hover{transform:translateY(-4px);box-shadow:0 12px 34px rgba(80,120,220,.35)}
+.rc-note{text-align:center;font-size:15px;color:#7c89a6;padding:12px 0 4px}
+/* ============ 奖励预览 ============ */
+#preview{position:absolute;inset:0;z-index:60;display:none}
+#preview.show{display:block}
+.pv-bg{position:absolute;inset:0;background:url(img/bg.jpg) center/cover;filter:brightness(.75)}
+.pv-top{position:absolute;left:16px;top:24px;display:flex;align-items:center;gap:10px;cursor:pointer;z-index:3}
+.pv-top svg{width:32px;height:32px;color:#fff}
+.pv-top .tt{font-size:28px;font-weight:500;color:#fff;letter-spacing:2px}
+.pv-top:hover .tt,.pv-top:hover svg{color:#ffe6ad}
+.pv-char{position:absolute;left:540px;top:100px;height:806px;filter:drop-shadow(0 18px 26px rgba(0,10,30,.5))}
+.pv-info{position:absolute;left:60px;top:520px;width:430px;z-index:2;padding-right:8px}
+.pv-info .nm{font-size:36px;font-weight:700;color:#fff;position:relative;display:inline-block}
+.pv-info .nm::after{content:"";position:absolute;left:2px;bottom:-8px;width:150px;height:3px;
+  background:linear-gradient(90deg,rgba(232,197,104,.9),rgba(232,197,104,0))}
+.pv-info .nm.purple::after{background:linear-gradient(90deg,rgba(182,120,240,.95),rgba(182,120,240,0))}
+.pv-info .nm.blue::after{background:linear-gradient(90deg,rgba(95,157,240,.95),rgba(95,157,240,0))}
+.pv-info .tagrow{margin-top:18px;display:flex;gap:8px;min-height:30px}
+.pv-info .tp{font-size:18px;color:#93a0ba;margin-top:10px}
+.pv-info .giftimg{margin-top:8px;display:block}
+.pv-info .ds{font-size:17px;line-height:1.9;color:#a9b6d4;margin-top:10px;max-width:400px;
+  text-shadow:0 1px 5px rgba(6,12,28,.95),0 0 2px rgba(6,12,28,.8)}
+.pv-info .leixing{margin-top:12px;width:280px;display:block}
+.pv-collect{margin-top:12px;display:flex;align-items:center;gap:12px;background:rgba(120,150,110,.25);
+  border:1px solid rgba(160,190,140,.35);border-radius:8px;padding:10px 16px;width:330px}
+.pv-collect .tx{font-size:18px;color:#d8e4c8}
+.pv-collect .nn{margin-left:auto;font-size:20px;color:#fff}
+.pv-zengli{margin-top:10px;height:76px;width:auto}
+.pv-title{position:absolute;right:56px;top:44px;font-size:18px;color:#aeb9d4;letter-spacing:2px;text-align:right;width:420px;
+  display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.rule-btn{display:flex;align-items:center;justify-content:center;background:rgba(13,20,40,.55);border:1px solid rgba(150,175,225,.3);
+  border-radius:50%;width:34px;height:34px;padding:0;cursor:pointer}
+.rule-btn svg{width:18px;height:18px;color:#c6d2ea}
+.rule-btn:hover{border-color:rgba(190,208,245,.6)}
+.pv-grid{position:absolute;right:56px;top:96px;width:340px;height:900px;overflow-y:auto;
+  display:grid;grid-template-columns:150px 150px;gap:16px 18px;align-content:start;padding:6px 4px 30px}
+.pv-grid::-webkit-scrollbar{width:6px}
+.pv-grid::-webkit-scrollbar-thumb{background:rgba(120,150,220,.35);border-radius:3px}
+.cell{width:150px;position:relative;cursor:pointer;transition:.15s}
+.cell img{width:150px;display:block;border-radius:8px}
+.cell:hover{transform:scale(1.04)}
+.cell.sel::after{content:"";position:absolute;inset:0;border:2px solid #fff;border-radius:8px;box-shadow:0 0 14px rgba(255,255,255,.4)}
+.cell .own{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(180deg,#f2d78a,#d8b45c);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:2}
+.cell .own svg{width:14px;height:14px;color:#3a2c0e}
+.pv-switch{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:3;
+  display:flex;align-items:center;gap:26px;background:rgba(13,20,40,.6);border-radius:999px;padding:12px 28px}
+.swopt{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:.15s}
+.swopt img{height:58px;width:auto}
+.swopt span{font-size:17px;color:#dfe6f5}
+.swopt:hover{transform:scale(1.06)}
+.pv-hints{position:absolute;right:26px;bottom:16px;display:flex;align-items:center;gap:10px;font-size:16px;color:#8fa0c0;z-index:3}
+.pv-hints .kbd{width:auto;height:24px;padding:0 8px;font-size:14px}
+/* ============ 灵遇结果 ============ */
+#reveal{position:absolute;inset:0;z-index:90;display:none;background:url(img/revealbg.jpg) center/cover}
+#reveal.show{display:block}
+.rv-back{position:absolute;left:16px;top:24px;display:flex;align-items:center;gap:10px;cursor:pointer;z-index:5}
+.rv-back svg{width:32px;height:32px;color:#fff}
+.rv-back .tt{font-size:28px;font-weight:500;color:#fff;letter-spacing:2px;text-shadow:0 2px 8px rgba(30,60,120,.5)}
+.rv-back:hover .tt,.rv-back:hover svg{color:#ffe6ad}
+.rv-curs{position:absolute;right:26px;top:14px;display:flex;align-items:center;gap:26px;z-index:5}
+.rv-grid{position:absolute;left:0;top:170px;width:1920px;display:flex;flex-direction:column;align-items:center;gap:40px}
+.rv-row{display:flex;gap:44px;justify-content:center}
+.orb{width:150px;display:flex;flex-direction:column;align-items:center;position:relative;
+  opacity:0;transform:scale(.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.25),opacity .3s}
+.orb.flip{opacity:1;transform:scale(1)}
+.orb .ring{width:150px;height:150px;border-radius:50%;overflow:hidden;position:relative;
+  border:3px solid rgba(140,190,255,.75);box-shadow:0 0 22px rgba(110,170,255,.45),inset 0 0 26px rgba(140,200,255,.35);
+  background:radial-gradient(circle at 50% 35%,rgba(160,210,255,.55),rgba(60,110,190,.55))}
+.orb .ring img{width:150%;height:150%;object-fit:cover;object-position:center 18%;margin:-25% 0 0 -25%}
+.orb .nm{font-size:20px;color:#fff;margin-top:12px;text-shadow:0 2px 6px rgba(20,50,110,.7);letter-spacing:1px}
+.orb.gold .ring{border-color:#ffe6ad;box-shadow:0 0 34px rgba(255,214,120,.75),inset 0 0 26px rgba(255,220,140,.4);
+  background:radial-gradient(circle at 50% 35%,rgba(255,230,160,.65),rgba(190,140,60,.5))}
+.orb.purple .ring{border-color:#ddb0ff;box-shadow:0 0 26px rgba(200,140,255,.6),inset 0 0 26px rgba(200,150,255,.4);
+  background:radial-gradient(circle at 50% 35%,rgba(220,180,255,.6),rgba(130,80,200,.5))}
+.orb .newchip{position:absolute;top:-4px;right:2px;z-index:3;background:linear-gradient(180deg,#f6dc8e,#ddb45c);
+  color:#4a3408;font-size:15px;font-weight:700;padding:2px 9px;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+/* 重复获得横条：对照游戏——两端渐隐无左右边框，文字靠左、图标+数量靠右，上浅灰下深灰渐变 */
+.orb .dupbar{position:absolute;left:2px;right:2px;bottom:30px;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#878c95 0%,#5b606a 45%,#2e3138 100%);padding:6px 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.orb .dupbar .t{color:#fff;font-size:15px;font-weight:400;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap;flex:none}
+.orb .dupbar .ic{display:flex;align-items:center;gap:8px;flex:none}
+.orb .dupbar .ic img{width:19px;height:19px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.orb .dupbar .ic b{color:#fff;font-size:15px;font-weight:400;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.rv-guarantee{position:absolute;left:0;top:680px;width:1920px;text-align:center;font-size:22px;color:#fff;
+  letter-spacing:2px;text-shadow:0 2px 10px rgba(20,50,110,.65)}
+.rv-guarantee b{color:#ffe6ad;font-weight:700}
+.rv-pulls{position:absolute;left:0;top:746px;width:1920px;display:flex;gap:26px;justify-content:center}
+.rv-note{position:absolute;left:0;top:844px;width:1920px;text-align:center;font-size:20px;line-height:1.8;
+  color:#fff;font-weight:500;letter-spacing:.5px;text-shadow:0 2px 8px rgba(15,40,95,.95),0 0 3px rgba(15,40,95,.8)}
+.rv-note .lnkurl{color:#ffe6ad;font-weight:700}
+.rv-share{position:absolute;right:26px;bottom:56px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  font-size:20px;color:#e8eefb;z-index:6}
+.rv-share svg{width:34px;height:34px;color:#e8eefb}
+.rv-share:hover,.rv-share:hover svg{color:#ffe6ad}
+.rv-hints{position:absolute;right:26px;bottom:16px;display:flex;align-items:center;gap:10px;font-size:16px;color:#dce9ff;z-index:5;text-shadow:0 1px 4px rgba(20,50,110,.6)}
+.rv-hints .kbd{width:auto;height:24px;padding:0 8px;font-size:14px;background:rgba(60,90,150,.5);border-color:rgba(200,220,255,.4);color:#eaf2ff}
+/* toast */
+#toast{position:absolute;top:96px;left:50%;transform:translateX(-50%);z-index:115;background:rgba(20,30,56,.95);
+  border:1px solid rgba(160,180,230,.4);border-radius:8px;padding:12px 30px;font-size:19px;display:none;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);color:#e8eefb}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="ld-logo"></div>
+  <div class="ld-t1">灵遇模拟器</div>
+  <div class="ld-t2">首次进入需加载大量资源，请稍后...</div>
+  <div class="ld-bar"><div class="ld-fill" id="ld-fill"></div></div>
+  <div class="ld-pct" id="ld-pct">0%</div>
+</div>
+<div id="rotate-tip">
+  <div class="phone"></div>
+  <div class="t1">请将设备横屏</div>
+  <div class="t2">以获得最佳灵遇体验</div>
+  <div class="t3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>旋转设备后自动进入</div>
+  <div class="rot-go" id="rotate-go">已横屏但未进入？点击继续</div>
+</div>
+<div id="viewport">
+<div class="bgfill"></div>
+<div id="stage">
+  <div class="bgimg"></div>
+  <div class="stars" id="stars"></div>
+
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="back" id="btn-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span class="tt">居所助手</span>
+    </div>
+    <div class="curs">
+      <div class="cur" id="c-rollcur"><img id="c-rollcur-icon" src="img/cur_shell.webp"><span class="n" id="c-rollcur-num">0</span><div class="plus" id="c-rollcur-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="cur"><img src="img/cur_jingpo.webp"><span class="n" id="c-crystal">0</span><div class="plus" id="add-crystal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="cur"><img src="img/cur_xuanjing.webp"><span class="n" id="c-xj">0</span><div class="plus" id="add-xj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    </div>
+  </div>
+
+  <!-- 左侧 -->
+  <div class="tabs">
+    <span class="kbd">A</span>
+    <span class="tab" id="tab-xuanyou">璇晶灵遇</span>
+    <span class="tab on" id="tab-jingpo">晶珀灵遇</span>
+    <span class="kbd">D</span>
+  </div>
+  <img class="outfit-card" src="img/outfit_card.webp" id="outfit-card">
+
+  <!-- 中央角色 -->
+  <div class="charshadow"></div>
+  <img id="charimg" src="img/char_f.webp">
+
+  <!-- 右侧 -->
+  <div class="remain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>剩余 <span id="days">45</span> 天</div>
+  <div class="title">绮霞裁诗</div>
+  <div class="tags"><span class="tag t1">套装</span><span class="tag t2">演出动作</span><span class="tag t3">···</span></div>
+  <div class="subtitle">时装灵遇</div>
+  <div class="rbtns">
+    <div class="rbtn" id="btn-exchange"><img src="img/ic_dh.webp"><span>兑换</span></div>
+    <div class="rbtn" id="btn-ms"><img src="img/ic_jl.webp"><div class="rprog" id="ms-prog">0/20</div><span>奖励</span></div>
+    <div class="rbtn hl" id="btn-pack"><div class="pack-tip" id="pack-tip"><span class="g">相会之契</span><span class="d">限时特惠</span></div><img src="img/ic_lb.webp"><span>礼包</span></div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="bl">
+    <label class="cbx" id="cbx-skip"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>跳过动画</label>
+    <label class="cbx" id="cbx-male"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>查看男性</label>
+  </div>
+  <div class="simbtns">
+    <button class="smbtn" id="btn-reset">重置模拟器</button>
+    <button class="smbtn lucky" id="btn-lucky">欧皇模式：关闭</button>
+  </div>
+  <div class="home-mark" id="home-mark">王者荣耀世界居所助手·灵遇模拟器</div>
+  <div class="links">
+    <span class="lnk" id="btn-hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/></svg>历史记录</span>
+    <span class="lnk" id="btn-pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="10" rx="1.5"/><path d="M3 10a9 4.5 0 0 1 18 0"/><path d="M12 13v3"/><circle cx="12" cy="13" r="1.2"/></svg>奖池详情</span>
+  </div>
+  <div class="guarantee" id="gt-main"><b>120</b>次内必得完整时装套装【<b>绮霞裁诗</b>】</div>
+  <div class="pulls" id="pulls">
+    <button class="pbtn silver" id="pull1">灵遇一次<img src="img/cur_shell.webp"><span class="c">1</span></button>
+    <button class="pbtn gold" id="pull10">灵遇十次<img src="img/cur_shell.webp"><span class="c">10</span></button>
+    <div class="preview-txt">预览中</div>
+  </div>
+  <div class="hints">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/></svg>
+    旋转 <span class="kbd">Esc</span> 返回
+  </div>
+
+  <!-- 深色弹窗（规则/记录/次数奖励） -->
+  <div class="dmask" id="dmask">
+    <div class="dpanel">
+      <div class="dhead"><div class="t" id="d-title"></div><button class="dx" id="d-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div id="d-body"></div>
+    </div>
+    <div class="esc-hint out" id="d-esc"><span class="kbd">Esc</span> 返回</div>
+  </div>
+
+  <!-- 折扣礼包弹窗 -->
+  <div class="dmask" id="lmask">
+    <div class="dpanel lpanel">
+      <div class="dhead"><div class="t">晶珀灵遇折扣礼包</div><button class="dx" id="l-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="lbody" id="packs"></div>
+      <div class="lnote">限时福利，相会之契特惠！</div>
+    </div>
+    <div class="esc-hint out show" id="l-esc"><span class="kbd">Esc</span> 关闭</div>
+  </div>
+
+  <!-- 兑换（璇晶→晶珀） -->
+  <div class="dmask" id="xmask">
+    <div class="dpanel ex-panel">
+      <div class="dhead"><div class="t">兑换</div><button class="dx" id="x-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dbody" style="padding-bottom:18px">
+        <div class="ex-main">
+          <div class="ex-card"><div class="frame"><img src="img/cur_xuanjing.webp"></div><div class="nm">璇晶</div></div>
+          <div class="ex-arrow">▶</div>
+          <div class="ex-card"><div class="frame"><img src="img/cur_jingpo.webp"></div><div class="nm">晶珀</div></div>
+        </div>
+        <div class="ex-num">兑换数量：<input class="val" id="ex-val" type="number" min="0" step="1" value="1"><span id="ex-max">/19</span></div>
+        <div class="ex-slider">
+          <button class="sbtn" id="ex-m100">-100</button>
+          <button class="sbtn" id="ex-m1">−</button>
+          <input type="range" id="ex-range" min="1" max="19" value="1">
+          <button class="sbtn" id="ex-p1">+</button>
+          <button class="sbtn" id="ex-p100">+100</button>
+          <button class="sbtn" id="ex-all">>|</button>
+        </div>
+        <div class="ex-btns">
+          <button class="pbtn silver" id="ex-cancel">取消</button>
+          <button class="pbtn gold" id="ex-ok">确定</button>
+        </div>
+      </div>
+    </div>
+    <div class="esc-hint out show" id="x-esc"><span class="kbd">Esc</span> 关闭</div>
+  </div>
+
+  <!-- 购买窗口（按池切换：jingpo→150晶珀买相会之契赠证心；xuanyou→150璇晶买忘形之契赠见天地） -->
+  <div class="dmask" id="bmask">
+    <div class="dpanel ex-panel">
+      <div class="dhead"><div class="t" id="buy-title">购买</div><button class="dx" id="b-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dbody" style="padding-bottom:18px">
+        <div class="buy-text" id="buy-text">购买限时称号<b>灵遇·证心(1日)</b>×1，可获赠<b>相会之契</b>×1，可参与灵遇获得奖励</div>
+        <div class="buy-img"><img id="buy-img" src="img/goumai.webp"></div>
+        <div class="ex-num">购买数量：<input class="val" id="buy-val" type="number" min="1" max="100" step="1" value="1"><span>/100</span></div>
+        <div class="ex-slider">
+          <button class="sbtn" id="buy-m10">-10</button>
+          <button class="sbtn" id="buy-m1">−</button>
+          <input type="range" id="buy-range" min="1" max="100" value="1">
+          <button class="sbtn" id="buy-p1">+</button>
+          <button class="sbtn" id="buy-p10">+10</button>
+          <button class="sbtn" id="buy-all">>|</button>
+        </div>
+        <div class="ex-btns">
+          <button class="pbtn silver" id="buy-cancel">取消</button>
+          <button class="pbtn gold" id="buy-ok"><img id="buy-cur-icon" src="img/cur_jingpo.webp" style="height:30px;width:auto"><span id="buy-price">150</span></button>
+        </div>
+      </div>
+      <div class="buy-pack" id="buy-pack"><img src="img/ic_lb.webp"><span>礼包</span></div>
+    </div>
+    <div class="esc-hint out show" id="b-esc"><span class="kbd">Esc</span> 关闭</div>
+  </div>
+
+  <!-- 璇晶充值 -->
+  <div class="dmask" id="rmask">
+    <div class="dpanel rc-panel">
+      <div class="dhead"><div class="t">璇晶充值</div><button class="dx" id="r-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="dbody">
+        <div class="rc-grid" id="rc-grid"></div>
+        <div class="rc-note">模拟器环境：点击任意面额直接发放对应璇晶，并额外赠送晶珀，无需支付</div>
+      </div>
+    </div>
+    <div class="esc-hint out show" id="r-esc"><span class="kbd">Esc</span> 关闭</div>
+  </div>
+
+  <!-- 奖励预览 -->
+  <div id="preview">
+    <div class="pv-bg"></div>
+    <div class="pv-top" id="pv-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span class="tt">奖励预览</span>
+    </div>
+    <div class="pv-title">有概率获得以下奖励
+      <span class="rule-btn" id="pv-rule" title="规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v6"/><circle cx="12" cy="7.2" r=".6" fill="currentColor"/></svg></span>
+    </div>
+    <img class="pv-char" id="pv-char" src="img/char_f.webp">
+    <div class="pv-info">
+      <div class="nm" id="pv-name">霞刃冠</div>
+      <div class="tagrow" id="pv-tagrow"><span class="tag t1" id="pv-tag">套装</span></div>
+      <div class="tp" id="pv-type">发型</div>
+      <img class="giftimg" id="pv-gift" style="display:none">
+      <div class="ds" id="pv-desc"></div>
+      <img class="leixing" id="pv-leixing" src="img/leixing.webp">
+      <div class="pv-collect"><span class="tx">集齐全部大奖赠送</span><span class="nn" id="pv-progress">0/5</span></div>
+      <img class="pv-zengli" src="img/zengli.webp">
+    </div>
+    <div class="pv-grid" id="pv-grid"></div>
+    <div class="pv-switch">
+      <div class="swopt" id="sw-m"><img src="img/sw_m_off.webp"><span>男</span></div>
+      <div class="swopt" id="sw-f"><img src="img/sw_f_on.webp"><span>女</span></div>
+    </div>
+    <div class="pv-hints">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:22px;height:22px"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/></svg>
+      旋转 <span class="kbd">Esc</span> 返回
+    </div>
+  </div>
+
+  <!-- 灵遇结果 -->
+  <div id="reveal">
+    <div class="rv-back" id="rv-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span class="tt">灵遇结果</span>
+    </div>
+    <div class="rv-curs">
+      <div class="cur" id="rv-rollcur"><img id="rv-rollcur-icon" src="img/cur_shell.webp"><span class="n rv-rollcur-num">0</span><div class="plus" id="rv-rollcur-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="cur"><img src="img/cur_jingpo.webp"><span class="n rv-crystal">0</span><div class="plus" id="rv-add-crystal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="cur"><img src="img/cur_xuanjing.webp"><span class="n rv-xj">0</span><div class="plus" id="rv-add-xj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    </div>
+    <div class="rv-grid" id="rv-grid"></div>
+    <div class="rv-guarantee" id="gt-reveal"><b>120</b>次内必得完整时装套装【<b>绮霞裁诗</b>】</div>
+    <div class="rv-pulls">
+      <button class="pbtn silver" id="rv-pull1">灵遇一次<img src="img/cur_shell.webp"><span class="c">1</span></button>
+      <button class="pbtn gold" id="rv-pull10">灵遇十次<img src="img/cur_shell.webp"><span class="c">10</span></button>
+    </div>
+    <div class="rv-note">本页面为王者荣耀世界居所助手灵遇模拟器生成，并非游戏内真实抽取<br><span class="lnkurl">https://jusuo.playmmo.cn/lingyu</span></div>
+    <div class="rv-share" id="rv-share">分享 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></div>
+    <div class="rv-hints"><span class="kbd">G</span> 灵遇一次 <span class="kbd">Esc</span> 返回</div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+</div>
+<!-- 购买窗口礼包的限时特惠气泡：挂 body 下 fixed 定位，避免被弹窗 overflow 截断 -->
+<div class="pack-tip" id="buy-pack-tip"><span class="g">相会之契</span><span class="d">限时特惠</span></div>
+
+<script>
+"use strict";
+/* ================= 配置与数据 =================
+   离线开源版：抽奖概率 / 保底容量 / 残契转化规则已内置在下方本地抽奖核心中
+   （与线上服务端 lingyu-roll v50 同一套规则），不依赖任何网络接口即可完整运行。 */
+var CONFIG = {
+  poolEnd: "2026-10-13T23:59:00+08:00"
+};
+// 两套奖池（预览展示与本地抽奖共用同一份数据）
+var _POOL_DATA = {
+  jingpo: {
+    gold: {
+      female: [
+        {id:"f_hair", name:"霞刃冠", tag:"套装", type:"发型", img:"g_f_hair", appearance:1, desc:"以剪下的霞光碎片绾发，光芒如金线从中穿过，优雅的霞之刃。"},
+        {id:"f_outfit", name:"霞刃装", tag:"套装", type:"时装散件", img:"g_f_outfit", appearance:1, desc:"赤影缀华衣，晚霞如流淌的诗稿，剪刀裁出彤云色，碎片坠入山河。"},
+        {id:"f_shoes", name:"剪绡鞋", tag:"套装", type:"鞋子", img:"g_f_shoes", appearance:1, desc:"以步履为剪，裁取天边一抹霞光，为你铺就前行之路。"},
+        {id:"f_socks", name:"镂云袜", tag:"套装", type:"袜子", img:"g_f_socks", appearance:1, desc:"素袜生云迹，行走时，仿佛天上的流云也被剪下，为之停留。"},
+        {id:"f_acc", name:"妙裁剪刀", tag:"套装", type:"腰饰", img:"g_acc", appearance:1, gift:"zengli2", desc:"装饰着红色剪纸的金色剪刀，每一次舞动，都在雕刻光的形状。"}
+      ],
+      male: [
+        {id:"m_hair", name:"裁诗束发", tag:"套装", type:"发型", img:"g_m_hair", appearance:1, desc:"长发似夜色染就，金红发饰若隐若现，把清晨的亮意系在身后。"},
+        {id:"m_outfit", name:"霞刃装", tag:"套装", type:"时装散件", img:"g_m_outfit", appearance:1, gift:"zengli3", desc:"赤影缀华衣，晚霞如流淌的诗稿，剪刀裁出彤云色，碎片坠入山河。"},
+        {id:"m_boots", name:"镂影靴", tag:"套装", type:"鞋子", img:"g_m_boots", appearance:1, desc:"霞光是剪不断的征程，行走是不卷刃的锋芒，二者交锋于天地之间。"},
+        {id:"m_socks", name:"镂影袜", tag:"套装", type:"袜子", img:"g_m_socks", appearance:1, desc:"每一步都像剪刀裁过光阴，而落下的赤霞，是时间留下的碎金。"},
+        {id:"m_acc", name:"妙裁剪刀", tag:"套装", type:"腰饰", img:"g_acc", appearance:1, gift:"zengli2", desc:"装饰着红色剪纸的金色剪刀，每一次舞动，都在雕刻光的形状。"}
+      ]
+    },
+    purpleGender: {
+      female: [
+        {id:"pf_hair", name:"客行短发", type:"发型", img:"p_f_hair", appearance:1, limit:1, desc:"凌乱而潇洒的短发，自由来去，武道之意，如林中风。"},
+        {id:"pf_top", name:"竹影束袍", type:"上衣|长上衣", img:"p_f_top", appearance:1, limit:1, desc:"墨绿色搭配素色的武道家袍衫，利落简洁的剪裁，很适合林中潜行、作战。"},
+        {id:"pf_pants", name:"客行裤", type:"下装|紧身裤", img:"p_f_pants", appearance:1, limit:1, desc:"素色裤装，精密纺织，利落贴身，适合潜行和战斗。"},
+        {id:"pf_boots", name:"客行靴", type:"鞋子", img:"p_f_boots", appearance:1, limit:1, desc:"利落的白色长靴，具有笋节一样的柔韧结构，方便战斗。"}
+      ],
+      male: [
+        {id:"pm_hair", name:"客行短发", type:"发型", img:"p_m_hair", appearance:1, limit:1, desc:"凌乱而潇洒的短发，自由来去，武道之意，如林中风。"},
+        {id:"pm_top", name:"竹影束袍", type:"上衣|长上衣", img:"p_m_top", appearance:1, limit:1, desc:"暗绿色搭配素色的武道家袍衫，利落简洁的剪裁，很适合林中潜行、作战。"},
+        {id:"pm_pants", name:"客行裤", type:"下装|紧身裤", img:"p_m_pants", appearance:1, limit:1, desc:"深色裤装，精密纺织，利落贴身，适合潜行和战斗。"},
+        {id:"pm_boots", name:"客行靴", type:"鞋子", img:"p_m_boots", appearance:1, limit:1, desc:"深色中长靴，配有蓝色系带，方便战斗。"}
+      ]
+    },
+    purpleShared: [
+      {id:"p_mokun", name:"百花炮·摸鲲", type:"御流百艺", img:"p_mokun", limit:1, desc:"融合了多种火药的定制烟花，可以在空中绽放出庄周老师摸鲲的图案。"},
+      {id:"p_chigua", name:"百花炮·吃瓜", type:"御流百艺", img:"p_chigua", limit:1, desc:"融合了多种火药的定制烟花，可以在空中绽放出咕呱吃瓜的图案。"},
+      {id:"p_jiku", name:"灵已急哭", type:"御流百艺", img:"p_jiku", limit:1, desc:"夜空如有意，照亮小情绪。烟花无别语，全是小心事。"},
+      {id:"p_yuyin", name:"辉光语印", type:"语印", img:"p_yuyin", limit:1, desc:"能记载讯息，指引大陆后来者的印记，持续时间更长。"}
+    ],
+    blue: [
+      {id:"p_yaoshui", name:"幻形药水·萝卜", type:"御流百艺", img:"p_yaoshui", limit:99, desc:"秉承朔春派创新理念的产物，饮用后会在短时间内变身成伏地萝卜。"},
+      {id:"b_feixing", name:"飞星花焰", type:"御流百艺", img:"b_feixing", desc:"云中商人带来的烟花，点燃后会直窜云霄。"},
+      {id:"b_liuhuo", name:"流火银花", type:"御流百艺", img:"b_liuhuo", desc:"稷下火器家研发出的旋转烟花，花型犹如流火旋涡。"},
+      {id:"b_huoshu", name:"火树银花", type:"御流百艺", img:"b_huoshu", desc:"来自河洛的特型烟花，花型宛若火树开花。"},
+      {id:"b_canqi", name:"残契", type:"货币", img:"b_canqi", count:5, desc:"一些支离破碎的回忆，拼凑起来似乎可以唤起惊喜，用于在兑换商城兑换奖励。"}
+    ]
+  },
+  xuanyou: {
+    // 玄清游影 5 件金色外观（性别中性，男女视图共用同一池；预览两 tab 都看到这 5 件）
+    // 但前端 POOL 数据需保持 gold: {female, male} 结构，因此两性别都用同一数组（同一批 id 不会出现两次）
+    gold: {
+      female: [
+        {id:"xy_hair", name:"玄游束发", tag:"套装", type:"发型", img:"g_xy_hair_f", appearance:1, desc:"飘逸的黑白长发束成马尾，装饰精致发冠，暗合阴阳之妙。"},
+        {id:"xy_outfit", name:"玄游装", tag:"套装", type:"时装散件", img:"g_xy_outfit_f", appearance:1, gift:"zengli_xy_outfit_m", desc:"玄墨鎏金，翻飞的衣袂间阴阳流转，恍若太初混沌初开，鱼影夜行。"},
+        {id:"xy_socks", name:"玄游袜", tag:"套装", type:"袜子", img:"g_xy_socks_f", appearance:1, desc:"素色长袜，动静如鱼影流转，银鳞暗绣，织就天地棋网。"},
+        {id:"xy_shoes", name:"玄游鞋", tag:"套装", type:"鞋子", img:"g_xy_shoes_f", appearance:1, desc:"优雅的高跟鞋，黑色与白色完美搭配，暗合阴阳之妙。"},
+        {id:"xy_umbrella", name:"游影街明伞", tag:"套装", type:"背饰", img:"g_xy_umbrella", appearance:1, gift:"zengli_xy_acc", desc:"天晴雨停，游动于江中的阴阳鱼也消失不见，收伞瞬间，似乎领悟万物之理。"}
+      ],
+      male: [
+        {id:"xy_hair", name:"玄游短发", tag:"套装", type:"发型", img:"g_xy_hair_m", appearance:1, desc:"利落而神秘的黑白短发，暗合领悟天地阴阳法则之妙。"},
+        {id:"xy_outfit", name:"玄游装", tag:"套装", type:"时装散件", img:"g_xy_outfit_m", appearance:1, gift:"zengli_xy_outfit_m", desc:"玄墨鎏金，翻飞的衣袂间阴阳流转，恍若太初混沌初开，鱼影夜行。"},
+        {id:"xy_socks", name:"玄游袜", tag:"套装", type:"袜子", img:"g_xy_socks_m", appearance:1, desc:"黑色中长袜，点缀鳞片风格金饰，自在悠游。"},
+        {id:"xy_boots", name:"玄游靴", tag:"套装", type:"鞋子", img:"g_xy_boots_m", appearance:1, desc:"黑白不对称双色靴，动静之间，领悟阴阳法则。"},
+        {id:"xy_umbrella", name:"游影街明伞", tag:"套装", type:"背饰", img:"g_xy_umbrella", appearance:1, gift:"zengli_xy_acc", desc:"天晴雨停，游动于江中的阴阳鱼也消失不见，收伞瞬间，似乎领悟万物之理。"}
+      ]
+    },
+    purpleGender: {
+      female: [
+        {id:"pf_hair", name:"客行短发", type:"发型", img:"p_f_hair", appearance:1, limit:1, desc:"凌乱而潇洒的短发，自由来去，武道之意，如林中风。"},
+        {id:"pf_top", name:"竹影束袍", type:"上衣|长上衣", img:"p_f_top", appearance:1, limit:1, desc:"墨绿色搭配素色的武道家袍衫，利落简洁的剪裁，很适合林中潜行、作战。"},
+        {id:"pf_pants", name:"客行裤", type:"下装|紧身裤", img:"p_f_pants", appearance:1, limit:1, desc:"素色裤装，精密纺织，利落贴身，适合潜行和战斗。"},
+        {id:"pf_boots", name:"客行靴", type:"鞋子", img:"p_f_boots", appearance:1, limit:1, desc:"利落的白色长靴，具有笋节一样的柔韧结构，方便战斗。"}
+      ],
+      male: [
+        {id:"pm_hair", name:"客行短发", type:"发型", img:"p_m_hair", appearance:1, limit:1, desc:"凌乱而潇洒的短发，自由来去，武道之意，如林中风。"},
+        {id:"pm_top", name:"竹影束袍", type:"上衣|长上衣", img:"p_m_top", appearance:1, limit:1, desc:"暗绿色搭配素色的武道家袍衫，利落简洁的剪裁，很适合林中潜行、作战。"},
+        {id:"pm_pants", name:"客行裤", type:"下装|紧身裤", img:"p_m_pants", appearance:1, limit:1, desc:"深色裤装，精密纺织，利落贴身，适合潜行和战斗。"},
+        {id:"pm_boots", name:"客行靴", type:"鞋子", img:"p_m_boots", appearance:1, limit:1, desc:"深色中长靴，配有蓝色系带，方便战斗。"}
+      ]
+    },
+    purpleShared: [
+      {id:"p_mokun", name:"百花炮·摸鲲", type:"御流百艺", img:"p_mokun", limit:1, desc:"融合了多种火药的定制烟花，可以在空中绽放出庄周老师摸鲲的图案。"},
+      {id:"p_chigua", name:"百花炮·吃瓜", type:"御流百艺", img:"p_chigua", limit:1, desc:"融合了多种火药的定制烟花，可以在空中绽放出咕呱吃瓜的图案。"},
+      {id:"p_jiku", name:"灵已急哭", type:"御流百艺", img:"p_jiku", limit:1, desc:"夜空如有意，照亮小情绪。烟花无别语，全是小心事。"},
+      {id:"p_yuyin", name:"辉光语印", type:"语印", img:"p_yuyin", limit:1, desc:"能记载讯息，指引大陆后来者的印记，持续时间更长。"}
+    ],
+    blue: [
+      {id:"p_yaoshui", name:"幻形药水·萝卜", type:"御流百艺", img:"p_yaoshui", limit:99, desc:"秉承朔春派创新理念的产物，饮用后会在短时间内变身成伏地萝卜。"},
+      {id:"b_feixing", name:"飞星花焰", type:"御流百艺", img:"b_feixing", desc:"云中商人带来的烟花，点燃后会直窜云霄。"},
+      {id:"b_liuhuo", name:"流火银花", type:"御流百艺", img:"b_liuhuo", desc:"稷下火器家研发出的旋转烟花，花型犹如流火旋涡。"},
+      {id:"b_huoshu", name:"火树银花", type:"御流百艺", img:"b_huoshu", desc:"来自河洛的特型烟花，花型宛若火树开花。"},
+      {id:"b_canqi", name:"残契", type:"货币", img:"b_canqi", count:5, desc:"一些支离破碎的回忆，拼凑起来似乎可以唤起惊喜，用于在兑换商城兑换奖励。"}
+    ]
+  }
+};
+// 当前活跃奖池（POOL_CURRENT 返回当前池数据，避免全局 POOL 变量被覆盖）
+function POOL_CURRENT(){ return _POOL_DATA[state.activePool] || _POOL_DATA.jingpo; }
+var MILESTONES = [
+  {need:20, shells:1}, {need:40, shells:1}, {need:70, shells:1}, {need:100, shells:1}
+];
+var PACKS = {
+  jingpo: [
+    {id:"te", name:"相会特惠礼包", shells:5, price:375, img:"pack1"},
+    {id:"chao", name:"相会超惠礼包", shells:10, price:825, img:"pack2"},
+    {id:"hao", name:"相会豪华礼包", shells:15, price:1350, img:"pack3"}
+  ],
+  xuanyou: [
+    {id:"x1", name:"忘形特惠礼包", shells:5, price:360, img:"pack_xy1"},
+    {id:"x4", name:"忘形豪华礼包", shells:10, price:680, img:"pack_xy4"}
+  ]
+};
+function currentPacks(){ return PACKS[state.activePool] || PACKS.jingpo; }
+var RECHARGE = [
+  {img:"rc1", amount:60, bonus:0, price:"6元"},
+  {img:"rc2", amount:180, bonus:10, price:"18元"},
+  {img:"rc3", amount:300, bonus:16, price:"30元"},
+  {img:"rc4", amount:680, bonus:38, price:"68元"},
+  {img:"rc5", amount:980, bonus:58, price:"98元"},
+  {img:"rc6", amount:1980, bonus:128, price:"198元"},
+  {img:"rc7", amount:3280, bonus:258, price:"328元"},
+  {img:"rc8", amount:6480, bonus:518, price:"648元"}
+];
+/* ================= 状态 ================= */
+var KEY = "lingyu_sim_v3";
+var GOLD_PLAN_VERSION = 11;
+var POOLS_META = {
+  jingpo: {
+    id: "jingpo",
+    name: "绮霞裁诗",
+    sub: "时装灵遇",
+    days: "2026-10-13T23:59:00+08:00",
+    currency: "shell",          // 消耗相会之契
+    title: "绮霞裁诗",
+    tags: ["套装", "演出动作", "···"],
+    smallPity: 24,
+    bigPity: 120,
+    rates: { gold: 5.36, purple: 11.53, blue: 83.11 },
+    rules: {
+      itemName: "相会之契",
+      itemNote: "使用相会之契进行灵遇，每次灵遇会消耗1个相会之契，概率获得稀有奖励。",
+      fullRule: "灵遇<span class=\"g\">120次必定获得全部金色品质奖励</span>，金色品质奖励不可重复获取。",
+      purpleRule: "灵遇<span class=\"p\">10次必定获得紫色品质奖励</span>，获得后次数重新累计。重复获得超过持有上限的紫色外观奖励时，将会转化为<span class=\"b\">残契*40</span>；其他道具重复获得时不会转化。",
+    },
+  },
+  xuanyou: {
+    id: "xuanyou",
+    name: "玄清游影",
+    sub: "时装灵遇",
+    days: "2099-12-31T23:59:00+08:00",  // 长期
+    currency: "wfz",
+    title: "玄清游影",
+    tags: ["套装", "演出动作", "···"],
+    smallPity: 8,
+    bigPity: 40,
+    rates: { gold: 12.93, purple: 11.53, blue: 75.54 },
+    rules: {
+      itemName: "忘形之契",
+      itemNote: "使用忘形之契进行灵遇，每次灵遇会消耗1个忘形之契，概率获得稀有奖励。",
+      fullRule: "灵遇<span class=\"g\">40次必定获得全部金色品质奖励</span>，金色品质奖励不可重复获取。",
+      purpleRule: "灵遇<span class=\"p\">10次必定获得紫色品质奖励</span>或以上，获得后次数重新累计。重复获得超过持有上限的紫色品质奖励时，将会转化为<span class=\"b\">残契*40</span>。",
+    },
+  },
+};
+function freshPool(){
+  return {
+    totalPulls: 0, purpleSince: 0, goldSince: 0,
+    goldOwned: {female: [], male: []},
+    purpleOwned: {}, blueOwned: {},
+    claimed: [false, false, false, false],
+    stats: {gold: 0, purple: 0, blue: 0},
+  };
+}
+function freshState(){
+  return {
+    crystal: 6000, shell: 10, xj: 0, wfz: 0, canqi: 0,
+    gender: "female",
+    activePool: "jingpo",
+    pools: {
+      jingpo: freshPool(),
+      xuanyou: freshPool(),
+    },
+    packs: {month: "", te: false, chao: false, hao: false, x1: false, x4: false},
+    goldSchedule: [], goldPlanVersion: GOLD_PLAN_VERSION,
+    skip: false, lucky: false,
+    history: []
+  };
+}
+var state = freshState();
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var s = JSON.parse(raw);
+    state = Object.assign(freshState(), s);
+    // 兼容旧存档：缺失字段用 freshState 兜底
+    s.goldOwned = s.goldOwned || {};
+    s.pools = s.pools || {};
+    s.packs = Object.assign({month:"", te:false, chao:false, hao:false, x1:false, x4:false}, s.packs || {});
+    var defPool = freshPool();
+    state.pools = {
+      jingpo: Object.assign(defPool, s.pools.jingpo || {}),
+      xuanyou: Object.assign(freshPool(), s.pools.xuanyou || {}),
+    };
+    // 旧存档的全局抽奖相关字段迁移到 jingpo
+    if (typeof s.totalPulls === "number" && !s.pools) {
+      state.pools.jingpo.totalPulls = s.totalPulls || 0;
+      state.pools.jingpo.purpleSince = s.purpleSince || 0;
+      state.pools.jingpo.goldSince = s.goldSince || 0;
+      state.pools.jingpo.goldOwned = Object.assign({female: [], male: []}, s.goldOwned);
+      state.pools.jingpo.purpleOwned = s.purpleOwned || {};
+      state.pools.jingpo.blueOwned = s.blueOwned || {};
+      state.pools.jingpo.claimed = s.claimed || [false, false, false, false];
+      state.pools.jingpo.stats = s.stats || {gold:0, purple:0, blue:0};
+    }
+    // 新字段兜底
+    state.wfz = typeof s.wfz === "number" ? s.wfz : 0;
+    state.activePool = s.activePool || "jingpo";
+  }
+} catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+/* 当前池子快捷访问 */
+function P(){ return state.pools[state.activePool]; }
+/* 切换奖池（仅修改内存，UI 需自行 renderAll） */
+function switchPool(id){
+  if (state.activePool === id || !POOLS_META[id]) return;
+  state.activePool = id;
+  save(); renderAll();
+}
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return n >= 10000 ? (n/10000).toFixed(2).replace(/\.?0+$/,"") + "万" : String(n); }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.style.display = "none"; }, 2200);
+}
+function goHome(){ location.reload(); }
+function nowMonth(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+function checkMonthReset(){
+  var m = nowMonth();
+  if (state.packs.month !== m) {
+    state.packs.month = m; state.packs.te = false; state.packs.chao = false; state.packs.hao = false;
+    save();
+  }
+}
+/* ================= 舞台缩放（铺满窗口） ================= */
+function fit(){
+  var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  $("stage").style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+/* ============ 移动端横竖屏 ============ */
+function isMobileDev(){
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+}
+function isPortraitNow(){
+  // 三路检测：matchMedia → screen.orientation.angle → 视口尺寸
+  try {
+    if (window.matchMedia) {
+      if (window.matchMedia("(orientation: portrait)").matches) return true;
+      if (window.matchMedia("(orientation: landscape)").matches) return false;
+    }
+  } catch(e) {}
+  try {
+    if (screen.orientation && typeof screen.orientation.angle === "number") {
+      var a = Math.abs(screen.orientation.angle) % 180;
+      if (a === 90) return false;
+      if (a === 0) return true;
+    }
+  } catch(e) {}
+  return window.innerHeight > window.innerWidth;
+}
+var rotDismissed = false;
+function checkOrientation(){
+  $("rotate-tip").classList.toggle("show", !rotDismissed && isMobileDev() && isPortraitNow());
+}
+function onOrient(){
+  fit(); checkOrientation();
+}
+window.addEventListener("resize", onOrient);
+window.addEventListener("orientationchange", function(){
+  setTimeout(onOrient, 120);
+  setTimeout(onOrient, 400);
+  setTimeout(onOrient, 900);
+});
+try {
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener("change", function(){ setTimeout(onOrient, 100); setTimeout(onOrient, 500); });
+  }
+} catch(e) {}
+try {
+  var _oq = window.matchMedia("(orientation: portrait)");
+  if (_oq.addEventListener) _oq.addEventListener("change", onOrient);
+  else if (_oq.addListener) _oq.addListener(onOrient);
+} catch(e) {}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", function(){ fit(); });
+}
+/* ================= 抽卡核心（离线架构） =================
+   开源离线版：概率、奖池明细、保底容量、残契转化等核心逻辑
+   全部在下方 OFFLINE_POOL_CFG 与本地抽奖函数中执行，不发起任何网络请求。 */
+function goldPoolOf(g){ return POOL_CURRENT().gold[g]; }
+function purplePoolOf(g){ return POOL_CURRENT().purpleGender[g].concat(POOL_CURRENT().purpleShared); }
+function isConvertiblePurple(it){
+  return !!it && it.appearance === 1 && Number(it.limit) > 0;
+}
+function normalizeHistoryConversions(){
+  var allPurple = POOL_CURRENT().purpleGender.female.concat(POOL_CURRENT().purpleGender.male, POOL_CURRENT().purpleShared);
+  var refund = 0;
+  (state.history || []).forEach(function(h){
+    if (!h.converted) return;
+    var item = allPurple.find(function(it){ return it.name === h.name; });
+    if (!isConvertiblePurple(item)) {
+      refund += Number(h.converted) || 0;
+      h.converted = 0;
+    }
+  });
+  if (refund > 0) state.canqi = Math.max(0, state.canqi - refund);
+}
+normalizeHistoryConversions();
+save();
+
+// 组装本地抽奖所需的最小状态（不含货币、历史等与判定无关的字段）
+function buildRollState(){
+  return {
+    gender: state.gender,
+    lucky: !!state.lucky,
+    totalPulls: P().totalPulls,
+    purpleSince: P().purpleSince,
+    goldSince: P().goldSince,
+    goldOwned: { female: P().goldOwned.female.slice(), male: P().goldOwned.male.slice() },
+    purpleOwned: Object.assign({}, P().purpleOwned),
+    blueOwned: Object.assign({}, P().blueOwned),
+    canqi: state.canqi
+  };
+}
+
+/* ================= 离线抽奖核心（与线上服务端 lingyu-roll v50 同款规则） =================
+   jingpo（晶珀灵遇 / 相会之契）：goldPity=24, goldGuaranteePulls=120, goldBase=0.0227, purpleBase=0.0444
+   xuanyou（玄清游影 / 忘形之契）：goldPity=8, goldGuaranteePulls=40, goldBase=0.0100, purpleBase=0.062
+   两池共用：purplePity=10, maxBatchGold=2, dupPurpleCanqi=40                               */
+var OFFLINE_POOL_CFG = {
+  jingpo:  { goldBase: 0.0227, purpleBase: 0.0444, goldPity: 24, purplePity: 10, goldGuaranteePulls: 120, maxBatchGold: 2, dupPurpleCanqi: 40 },
+  xuanyou: { goldBase: 0.0100, purpleBase: 0.062,  goldPity: 8,  purplePity: 10, goldGuaranteePulls: 40,  maxBatchGold: 2, dupPurpleCanqi: 40 }
+};
+var OFFLINE_DEFAULT_POOL = "jingpo";
+
+function offlineGoldPoolOf(poolId, g) {
+  var pd = _POOL_DATA[poolId];
+  // 晶珀池金色外观分性别；玄清池金色外观性别中性（男女共用同一套 id，取 female 数组展示名）
+  if (poolId === "jingpo") return g === "female" ? pd.gold.female : pd.gold.male;
+  return pd.gold.female;
+}
+function offlinePurplePoolOf(poolId, g) {
+  var pd = _POOL_DATA[poolId];
+  return pd.purpleGender[g].concat(pd.purpleShared);
+}
+function offlineUnownedGolds(poolId, g, st) {
+  var owns = st.goldOwned[g] || [];
+  return offlineGoldPoolOf(poolId, g).filter(function(it){ return owns.indexOf(it.id) < 0; });
+}
+function offlineRollOnce(poolId, st, batchGolds) {
+  var cfg = OFFLINE_POOL_CFG[poolId];
+  st.totalPulls++; st.purpleSince++; st.goldSince++;
+  var un = offlineUnownedGolds(poolId, st.gender, st);
+
+  // 自然出金概率；欧皇模式提升
+  var gp = un.length > 0 ? (st.lucky ? 0.25 : cfg.goldBase) : 0;
+
+  // 小保底（品质保底）：大保底抽数 ÷ 金色外观部件数 抽必出金，出金后重新累计
+  var goldPityHit = un.length > 0 && st.goldSince >= cfg.goldPity;
+
+  // 大保底 deadline：若剩余需金数 > 剩余抽数，本抽必须出金
+  var ownedGold = (st.goldOwned[st.gender] || []).length;
+  var remainingAfter = Math.max(0, cfg.goldGuaranteePulls - st.totalPulls);
+  var needTo120 = Math.max(0, 5 - ownedGold);
+  var reserveFor120 = st.totalPulls <= cfg.goldGuaranteePulls && needTo120 > remainingAfter;
+
+  // 同一批十连自然出金上限仅约束自然出金；两类保底强制出金不受此限
+  if (!goldPityHit && !reserveFor120 && batchGolds >= cfg.maxBatchGold && un.length > 0) gp = 0;
+
+  if ((goldPityHit || reserveFor120 || (gp > 0 && Math.random() < gp)) && un.length > 0) {
+    var item = un[Math.floor(Math.random() * un.length)];
+    st.goldOwned[st.gender].push(item.id);
+    st.goldSince = 0;
+    return { r: { name: item.name, type: item.type, img: item.img, rarity: "gold", isNew: true }, isGold: true };
+  }
+
+  var pp = st.purpleSince >= cfg.purplePity ? 1 : (st.lucky ? 0.45 : cfg.purpleBase);
+  if (Math.random() < pp) {
+    st.purpleSince = 0;
+    var pool = offlinePurplePoolOf(poolId, st.gender);
+    var p = pool[Math.floor(Math.random() * pool.length)];
+    var cur = st.purpleOwned[p.id] || 0;
+    if (p.appearance === 1 && Number(p.limit) > 0 && cur >= (p.limit || 0)) {
+      st.canqi += cfg.dupPurpleCanqi;
+      return { r: { name: p.name, type: p.type, img: p.img, rarity: "purple", converted: cfg.dupPurpleCanqi }, isGold: false };
+    }
+    st.purpleOwned[p.id] = cur + 1;
+    return { r: { name: p.name, type: p.type, img: p.img, rarity: "purple", isNew: cur === 0 }, isGold: false };
+  }
+
+  var bluePool = _POOL_DATA[poolId].blue;
+  var b = bluePool[Math.floor(Math.random() * bluePool.length)];
+  st.blueOwned[b.id] = (st.blueOwned[b.id] || 0) + 1;
+  if (b.id === "b_canqi") st.canqi += (b.count || 0);
+  return { r: { name: b.name + (b.count ? " ×" + b.count : ""), type: b.type, img: b.img, rarity: "blue" }, isGold: false };
+}
+
+function localRollRequest(n, reqState) {
+  return new Promise(function(resolve){
+    try {
+      if (n !== 1 && n !== 10) { resolve({ ok: false, error: "n 必须为 1 或 10" }); return; }
+      var poolId = (typeof state !== "undefined" && OFFLINE_POOL_CFG[state.activePool]) ? state.activePool : OFFLINE_DEFAULT_POOL;
+      var st = reqState || {};
+      if (st.gender !== "female" && st.gender !== "male") { resolve({ ok: false, error: "state.gender 无效" }); return; }
+      // 字段兜底（与线上服务端一致）
+      st.lucky = !!st.lucky;
+      st.totalPulls = Math.max(0, Number(st.totalPulls) || 0);
+      st.purpleSince = Math.max(0, Number(st.purpleSince) || 0);
+      st.goldSince = Math.max(0, Number(st.goldSince) || 0);
+      st.canqi = Math.max(0, Number(st.canqi) || 0);
+      st.goldOwned = {
+        female: (st.goldOwned && Array.isArray(st.goldOwned.female)) ? st.goldOwned.female : [],
+        male: (st.goldOwned && Array.isArray(st.goldOwned.male)) ? st.goldOwned.male : []
+      };
+      st.purpleOwned = (typeof st.purpleOwned === "object" && st.purpleOwned) ? st.purpleOwned : {};
+      st.blueOwned = (typeof st.blueOwned === "object" && st.blueOwned) ? st.blueOwned : {};
+
+      var results = [], batchGolds = 0;
+      for (var i = 0; i < n; i++) {
+        var rr = offlineRollOnce(poolId, st, batchGolds);
+        if (rr.isGold) batchGolds++;
+        results.push(rr.r);
+      }
+      resolve({
+        ok: true, poolId: poolId, results: results,
+        state: { totalPulls: st.totalPulls, purpleSince: st.purpleSince, goldSince: st.goldSince,
+          goldOwned: st.goldOwned, purpleOwned: st.purpleOwned, blueOwned: st.blueOwned, canqi: st.canqi }
+      });
+    } catch (e) {
+      resolve({ ok: false, error: e && e.message ? e.message : "本地抽奖失败" });
+    }
+  });
+}
+
+function doPull(n){
+  if (revealAnimating && !state.skip) { toast("灵遇进行中，请等待动画结束"); return; }
+  if (state.gender === "male") { toast("预览中：取消勾选「查看男性」后可灵遇"); return; }
+  // 十连与单抽共用同一套概率；只限制一次批量展示最多2个金色。
+  // 120抽是金色套装的保障节点，不是抽取次数上限。
+  // 金色提前集齐或达到120抽后，仍允许继续进行单抽和十连。
+  // 只有相会之契余额不足时，才需要打开购买弹窗。
+  var actualN = n;
+  var cur = POOLS_META[state.activePool];
+  var costKey = cur.currency;          // 'shell' 或 'wfz'
+  if (state[costKey] < actualN) {
+    /* 钱不够：统一弹购买窗口（按 activePool 切换相会之契/忘形之契） */
+    openBuy();
+    return;
+  }
+  state[costKey] -= actualN;
+  save(); renderAll();
+
+  var reqState = buildRollState();
+  localRollRequest(actualN, reqState).then(function(data){
+    if (!data || !data.ok) {
+      state[costKey] += actualN; save(); renderAll();
+      toast((data && data.error) ? "灵遇失败：" + data.error : "灵遇失败，请稍后重试");
+      return;
+    }
+    var s = data.state;
+    P().totalPulls = s.totalPulls;
+    P().purpleSince = s.purpleSince;
+    P().goldSince = s.goldSince;
+    P().goldOwned = s.goldOwned;
+    P().purpleOwned = s.purpleOwned;
+    P().blueOwned = s.blueOwned;
+    state.canqi = s.canqi;
+    data.results.forEach(function(r){ P().stats[r.rarity]++; });
+
+    var results = [];
+    var baseNo = P().totalPulls - data.results.length;
+    for (var i = 0; i < data.results.length; i++) {
+      var r = data.results[i];
+      r.no = baseNo + i + 1;
+      r.gender = state.gender;
+      results.push(r);
+      state.history.unshift({no: r.no, name: r.name, rarity: r.rarity, converted: r.converted || 0, gender: r.gender, time: Date.now(), pool: state.activePool});
+    }
+    if (state.history.length > 300) state.history.length = 300;
+    save();
+    renderAll();
+    showReveal(results);
+  }).catch(function(){
+    state[costKey] += actualN; save(); renderAll();
+    toast("灵遇未完成，" + cur.rules.itemName + "已退回");
+  });
+}
+/* ================= 渲染 ================= */
+function renderCurrencies(){
+  $("c-crystal").textContent = fmt(state.crystal);
+  $("c-xj").textContent = fmt(state.xj);
+  var cr = document.querySelectorAll(".rv-crystal"); for (var j=0;j<cr.length;j++) cr[j].textContent = fmt(state.crystal);
+  var xj = document.querySelectorAll(".rv-xj"); for (var k=0;k<xj.length;k++) xj[k].textContent = fmt(state.xj);
+  /* 抽奖道具共用 slot：按 activePool 切换 cur_shell/cur_wfz 与对应数值 */
+  var curPool = POOLS_META[state.activePool];
+  var isXy = curPool.currency === "wfz";
+  var curImg = isXy ? "img/cur_wfz.webp" : "img/cur_shell.webp";
+  var curVal = isXy ? state.wfz : state.shell;
+  var topImg = document.querySelector("#c-rollcur img");
+  var topNum = $("c-rollcur-num");
+  if (topImg) topImg.src = curImg;
+  if (topNum) topNum.textContent = fmt(curVal);
+  var rvImg = document.querySelector("#rv-rollcur img");
+  var rvNum = document.querySelector(".rv-rollcur-num");
+  if (rvImg) rvImg.src = curImg;
+  if (rvNum) rvNum.textContent = fmt(curVal);
+}
+function renderChar(){
+  $("charimg").src = state.gender === "male" ? "img/char_m.webp" : "img/char_f.webp";
+  $("cbx-male").className = "cbx" + (state.gender === "male" ? " on" : "");
+}
+function renderRemain(){
+  var end = new Date(POOLS_META[state.activePool].days).getTime();
+  var days = Math.max(0, Math.ceil((end - Date.now()) / 86400000));
+  var el = $("days");
+  if (!el) return;
+  if (state.activePool === "xuanyou") {
+    el.parentNode.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>剩余 <span id="days">长期</span>';
+  } else {
+    /* 晶珀池：重建结构保留「天」字后缀（直接 textContent 不会改 parentNode innerHTML 已有「天」） */
+    el.parentNode.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>剩余 <span id="days">' + days + '</span> 天';
+  }
+}
+function renderMsProg(){
+  var idx = -1;
+  for (var i = 0; i < MILESTONES.length; i++) if (!P().claimed[i]) { idx = i; break; }
+  if (idx < 0) {
+    var last = MILESTONES[MILESTONES.length - 1].need;
+    $("ms-prog").textContent = P().totalPulls + "/" + last;
+    return;
+  }
+  $("ms-prog").textContent = Math.min(P().totalPulls, MILESTONES[idx].need) + "/" + MILESTONES[idx].need;
+}
+function renderPullBtns(){
+  var previewing = state.gender === "male";
+  $("pulls").classList.toggle("previewing", previewing);
+  var costKey = POOLS_META[state.activePool].currency;
+  var lack1 = state[costKey] < 1, lack10 = state[costKey] < 10;
+  $("pull1").className = "pbtn silver" + (lack1 ? " lack" : "");
+  $("pull10").className = "pbtn gold" + (lack10 ? " lack" : "");
+  $("rv-pull1").className = "pbtn silver" + (lack1 ? " lack" : "");
+  $("rv-pull10").className = "pbtn gold" + (lack10 ? " lack" : "");
+}
+function guaranteeHtml(){
+  var meta = POOLS_META[state.activePool];
+  var owned = P().goldOwned.female.length;
+  if (owned >= 5) return '已集齐本期奖池中全部大奖';
+  var left = meta.bigPity - P().totalPulls;
+  if (left < 1) left = 1;
+  return '<b>' + left + '</b>次内必得完整时装套装【<b>' + meta.title + '</b>】';
+}
+function renderGuarantee(){
+  var h = guaranteeHtml();
+  $("gt-main").innerHTML = h;
+  $("gt-reveal").innerHTML = h;
+}
+function renderLucky(){
+  var b = $("btn-lucky");
+  b.className = "smbtn lucky" + (state.lucky ? " on" : "");
+  b.textContent = state.lucky ? "欧皇模式：开启" : "欧皇模式：关闭";
+}
+function renderAll(){
+  renderCurrencies(); renderChar(); renderRemain(); renderMsProg(); renderPullBtns(); renderGuarantee(); renderLucky();
+  renderHomeTitle(); renderHomeCurrencyIcons(); renderTabs(); renderPackTip();
+  $("cbx-skip").className = "cbx" + (state.skip ? " on" : "");
+}
+/* ============== 按池切换的渲染 ============== */
+function renderTabs(){
+  var pj = state.activePool === "jingpo" ? "on" : "";
+  var px = state.activePool === "xuanyou" ? "on" : "";
+  $("tab-jingpo").className = "tab " + pj;
+  $("tab-xuanyou").className = "tab " + px;
+}
+function renderHomeTitle(){
+  var meta = POOLS_META[state.activePool];
+  var titleEl = document.querySelector(".title");
+  if (titleEl) titleEl.textContent = meta.title;
+  var tagBox = document.querySelector(".tags");
+  if (tagBox) tagBox.innerHTML = meta.tags.map(function(t){ return '<span class="tag t' + (meta.tags.indexOf(t)+1) + '">' + t + '</span>'; }).join("");
+  var subEl = document.querySelector(".subtitle");
+  if (subEl) subEl.textContent = meta.sub;
+  var oc = $("outfit-card");
+  if (oc) oc.src = state.activePool === "xuanyou" ? "img/outfit_card_xy.webp" : "img/outfit_card.webp";
+  var ch = $("charimg");
+  if (ch) ch.src = state.activePool === "xuanyou"
+    ? "img/" + (state.gender === "male" ? "char_xy_m" : "char_xy_f") + ".webp"
+    : "img/" + (state.gender === "male" ? "char_m" : "char_f") + ".webp";
+  /* 玄清池隐藏"奖励"按钮 */
+  var btnMs = $("btn-ms");
+  if (btnMs) btnMs.style.display = state.activePool === "xuanyou" ? "none" : "";
+}
+function renderHomeCurrencyIcons(){
+  /* 主页底部抽卡按钮货币图标 + 文案：按当前池切换 */
+  var costKey = POOLS_META[state.activePool].currency;
+  var cur = costKey === "wfz" ? "cur_wfz" : "cur_shell";
+  $("pull1").innerHTML = '灵遇一次<img src="img/' + cur + '.webp"><span class="c">1</span>';
+  $("pull10").innerHTML = '灵遇十次<img src="img/' + cur + '.webp"><span class="c">10</span>';
+  $("rv-pull1").innerHTML = '灵遇一次<img src="img/' + cur + '.webp"><span class="c">1</span>';
+  $("rv-pull10").innerHTML = '灵遇十次<img src="img/' + cur + '.webp"><span class="c">10</span>';
+}
+function renderPackTip(){
+  /* 礼包按钮旁的特惠气泡：按池子切换文案 */
+  var g = document.querySelector("#pack-tip .g");
+  if (!g) return;
+  g.textContent = POOLS_META[state.activePool].rules.itemName;
+  /* 购买窗口的特惠气泡 */
+  var g2 = document.querySelector("#buy-pack-tip .g");
+  if (g2) g2.textContent = POOLS_META[state.activePool].rules.itemName;
+  /* 礼包弹窗标题 */
+  var titleEl = document.querySelector("#lmask .dhead .t");
+  if (titleEl) titleEl.textContent = POOLS_META[state.activePool].rules.itemName + "灵遇折扣礼包";
+  /* 礼包底部注释 */
+  var noteEl = document.querySelector("#lmask .lnote");
+  if (noteEl) noteEl.textContent = "限时福利，" + POOLS_META[state.activePool].rules.itemName + "特惠！";
+}
+/* ================= 灵遇结果 ================= */
+var lastResults = [];
+var revealTimers = [];
+var revealAnimating = false;
+function clearRevealTimers(){
+  while (revealTimers.length) clearTimeout(revealTimers.pop());
+}
+function finishRevealAnimation(){
+  clearRevealTimers();
+  revealAnimating = false;
+}
+function closeReveal(){
+  clearRevealTimers();
+  revealAnimating = false;
+  $("reveal").classList.remove("show");
+}
+function orbHtml(r){
+  var bar = "";
+  /* 重复转化横条挂在 .orb 层（ring 有 overflow:hidden，放里面会被圆形裁剪且宽度不足压字） */
+  if (r.converted) bar = '<div class="dupbar"><span class="t">重复获得</span><span class="ic"><img src="img/canqi_icon.webp"><b>' + r.converted + '</b></span></div>';
+  /* "新"标签同样挂在 .orb 上 */
+  var chip = (!r.converted && r.isNew) ? '<div class="newchip">新</div>' : "";
+  return '<div class="orb ' + r.rarity + '">' + chip +
+    '<div class="ring"><img src="img/' + r.img + '.webp"></div>' + bar +
+    '<div class="nm">' + r.name + "</div></div>";
+}
+function showReveal(results){
+  clearRevealTimers();
+  lastResults = results;
+  var skipAnimation = state.skip;
+  revealAnimating = !skipAnimation;
+  // 结果页必须盖过所有弹窗；若购买弹窗仍开着则强制关闭，避免穿透遮挡
+  $("bmask").classList.remove("show");
+  var box = $("reveal");
+  box.classList.add("show");
+  var grid = $("rv-grid");
+  grid.innerHTML = "";
+  var rows = results.length > 5 ? [results.slice(0, 5), results.slice(5, 10)] : [results];
+  rows.forEach(function(rowItems){
+    var row = document.createElement("div");
+    row.className = "rv-row";
+    row.innerHTML = rowItems.map(orbHtml).join("");
+    grid.appendChild(row);
+  });
+  var orbs = grid.querySelectorAll(".orb");
+  if (skipAnimation) {
+    for (var i = 0; i < orbs.length; i++) orbs[i].classList.add("flip");
+    revealAnimating = false;
+  } else {
+    for (var j = 0; j < orbs.length; j++) {
+      (function(el, k){
+        revealTimers.push(setTimeout(function(){ el.classList.add("flip"); }, 110 * k + 90));
+      })(orbs[j], j);
+    }
+    revealTimers.push(setTimeout(finishRevealAnimation, 110 * Math.max(0, orbs.length - 1) + 560));
+  }
+}
+$("rv-back").addEventListener("click", closeReveal);
+$("rv-share").addEventListener("click", shareResult);
+function loadImg(src){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = function(){ rej(new Error("img load fail: " + src)); };
+    im.src = src;
+  });
+}
+function shareResult(){
+  if (!lastResults.length) { toast("暂无可分享的灵遇结果"); return; }
+  var results = lastResults;
+  var need = ["img/revealbg.jpg", "img/cur_shell.webp", "img/cur_jingpo.webp", "img/cur_xuanjing.webp", "img/canqi_icon.webp"];
+  results.forEach(function(r){ need.push("img/" + r.img + ".webp"); });
+  Promise.all(need.map(loadImg)).then(function(imgs){
+    var map = {};
+    imgs.forEach(function(im, i){ map[need[i]] = im; });
+    var cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    var g = cv.getContext("2d");
+    // 背景（cover）
+    var bg = map["img/revealbg.jpg"];
+    g.drawImage(bg, 0, 0, 1920, 1080);
+    /* 顶部标题/右上代币：分享图统一隐藏 */
+    // 圆环
+    var rows = results.length > 5 ? [results.slice(0,5), results.slice(5,10)] : [results];
+    rows.forEach(function(row, ri){
+      var n = row.length;
+      var totalW = n * 150 + (n - 1) * 44;
+      var startX = (1920 - totalW) / 2;
+      var ringTop = ri === 0 ? 170 : 432;
+      row.forEach(function(r, i){
+        var ox = startX + i * 194 + 75;
+        var oy = ringTop + 75;
+        var style = r.rarity === "gold" ? {bd:"#ffe6ad", glow:"rgba(255,214,120,.75)", bg1:"rgba(255,230,160,.65)", bg2:"rgba(190,140,60,.5)"}
+          : r.rarity === "purple" ? {bd:"#ddb0ff", glow:"rgba(200,140,255,.6)", bg1:"rgba(220,180,255,.6)", bg2:"rgba(130,80,200,.5)"}
+          : {bd:"rgba(140,190,255,.75)", glow:"rgba(110,170,255,.45)", bg1:"rgba(160,210,255,.55)", bg2:"rgba(60,110,190,.55)"};
+        // 底光
+        var rg = g.createRadialGradient(ox, oy - 20, 10, ox, oy, 80);
+        rg.addColorStop(0, style.bg1); rg.addColorStop(1, style.bg2);
+        g.save();
+        g.beginPath(); g.arc(ox, oy, 75, 0, Math.PI * 2);
+        g.fillStyle = rg; g.fill();
+        // 物品图（圆内裁剪）
+        g.clip();
+        var im = map["img/" + r.img + ".webp"];
+        var dw = 225, dh = im.height * 225 / im.width;
+        g.drawImage(im, ox - dw/2, oy - 75 - 60, dw, dh);
+        g.restore();
+        // 边框
+        g.save();
+        g.beginPath(); g.arc(ox, oy, 74, 0, Math.PI * 2);
+        g.lineWidth = 3; g.strokeStyle = style.bd;
+        g.shadowColor = style.glow; g.shadowBlur = 24;
+        g.stroke();
+        g.restore();
+        // 标记
+        g.font = "700 15px 'Microsoft YaHei',sans-serif";
+        if (r.isNew) {
+          g.fillStyle = "#ddb45c";
+          roundRect(g, ox + 75 - 26 - 4, oy - 82, 26, 24, 5);
+          g.fill();
+          g.fillStyle = "#4a3408";
+          g.fillText("新", ox + 75 - 26 + 4, oy - 70);
+        } else if (r.converted) {
+          /* 重复获得横条：对照页面样式——上浅灰下深灰渐变、两端渐隐、文字靠左、图标+数量靠右
+             实现：先在临时 canvas 预渲染带水平 alpha 渐隐的完整 bar 像素，再用 drawImage 叠加到主画布（彻底规避 destination-in 的副作用） */
+          var barX = ox - 73, barW = 146, barTop = oy + 54, barH = 31;
+          if (!shareResult._barCache) {
+            var tmpCv = document.createElement("canvas");
+            tmpCv.width = 146; tmpCv.height = 31;
+            var tg = tmpCv.getContext("2d");
+            var vgT = tg.createLinearGradient(0, 0, 0, 31);
+            vgT.addColorStop(0, "rgba(135,140,149,1)");
+            vgT.addColorStop(0.45, "rgba(91,96,106,1)");
+            vgT.addColorStop(1, "rgba(46,49,56,1)");
+            tg.fillStyle = vgT;
+            tg.fillRect(0, 0, 146, 31);
+            /* 叠加水平 alpha mask：两端透明渐隐 */
+            tg.globalCompositeOperation = "destination-in";
+            var hgT = tg.createLinearGradient(0, 0, 146, 0);
+            hgT.addColorStop(0, "rgba(0,0,0,0)");
+            hgT.addColorStop(0.14, "rgba(0,0,0,1)");
+            hgT.addColorStop(0.86, "rgba(0,0,0,1)");
+            hgT.addColorStop(1, "rgba(0,0,0,0)");
+            tg.fillStyle = hgT;
+            tg.fillRect(0, 0, 146, 31);
+            shareResult._barCache = tmpCv;
+          }
+          g.drawImage(shareResult._barCache, barX, barTop);
+          // 文字与图标
+          g.font = "400 15px 'Microsoft YaHei',sans-serif";
+          g.fillStyle = "#ffffff";
+          g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 3;
+          var midY = barTop + barH / 2;
+          g.fillText("重复获得", barX + 14, midY);
+          var numTxt = String(r.converted);
+          g.textAlign = "right";
+          var numRight = barX + barW - 14;
+          g.fillText(numTxt, numRight, midY);
+          var numW = g.measureText(numTxt).width;
+          g.textAlign = "left";
+          var cq = map["img/canqi_icon.webp"];
+          var cqW = 19, cqH = cqW * cq.height / cq.width;
+          g.shadowBlur = 2;
+          g.drawImage(cq, numRight - numW - 8 - cqW, midY - cqH / 2, cqW, cqH);
+          g.shadowBlur = 0;
+        }
+        // 名称
+        g.font = "400 20px 'Microsoft YaHei',sans-serif";
+        g.fillStyle = "#ffffff";
+        g.shadowColor = "rgba(20,50,110,.7)"; g.shadowBlur = 6;
+        g.textAlign = "center";
+        g.fillText(r.name, ox, oy + 105);
+        g.textAlign = "left";
+        g.shadowBlur = 0;
+      });
+    });
+    // 保底文案：分享图统一隐藏（避免残留文案）
+    // 底部模拟器声明（紧靠上方奖励：第二行 oy=507+105 名称底≈635，disclaimer 在 670，URL 在 702）
+    g.textAlign = "center";
+    g.font = "500 20px 'Microsoft YaHei',sans-serif";
+    g.fillStyle = "#ffffff";
+    g.shadowColor = "rgba(15,40,95,.95)"; g.shadowBlur = 10;
+    g.fillText("本页面为王者荣耀世界居所助手灵遇模拟器生成，并非游戏内真实抽取", 960, 790);
+    g.font = "700 20px 'Microsoft YaHei',sans-serif";
+    g.fillStyle = "#ffe6ad";
+    g.fillText("https://jusuo.playmmo.cn/lingyu", 960, 822);
+    g.shadowBlur = 0;
+    g.textAlign = "left";
+    // 输出：优先复制到剪贴板，失败则下载
+    cv.toBlob(function(blob){
+      var done = function(ok){
+        if (ok) toast("已截图灵遇结果并自动复制图片");
+      };
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({"image/png": blob})]).then(function(){
+          done(true);
+        }).catch(function(){
+          downloadBlob(blob);
+          toast("浏览器未允许自动复制，已改为下载图片");
+        });
+      } else {
+        downloadBlob(blob);
+        toast("浏览器未允许自动复制，已改为下载图片");
+      }
+    }, "image/png");
+  }).catch(function(e){
+    toast("截图生成失败，请重试");
+  });
+}
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function downloadBlob(blob){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "灵遇结果.webp";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$("reveal").addEventListener("click", function(e){
+  // 仅点击结果页空白背景时才允许一键展示，按钮点击不会再冒泡为“跳过动画”。
+  if (e.target !== $("reveal")) return;
+  var orbs = document.querySelectorAll("#rv-grid .orb"), all = true;
+  for (var i = 0; i < orbs.length; i++) if (!orbs[i].classList.contains("flip")) { all = false; break; }
+  if (!all) {
+    clearRevealTimers();
+    for (var j = 0; j < orbs.length; j++) orbs[j].classList.add("flip");
+    revealAnimating = false;
+  }
+});
+/* ================= 深色弹窗 ================= */
+function openDark(kind){
+  var t = $("d-title"), b = $("d-body");
+  b.className = "";
+  $("d-esc").classList.remove("show");
+  if (kind === "rule") { t.textContent = POOLS_META[state.activePool].title + "规则说明"; b.innerHTML = ruleHtml(); setEscHint("返回"); }
+  else if (kind === "ms") { t.textContent = "灵遇次数奖励"; b.innerHTML = msHtml(); bindMs(); b.className = "dbody"; }
+  else if (kind === "hist") { t.textContent = "灵遇记录"; b.innerHTML = histHtml(); bindHist(); b.className = ""; setEscHint("关闭"); }
+  $("dmask").classList.add("show");
+}
+function closeDark(){ $("dmask").classList.remove("show"); }
+function setEscHint(txt){
+  var e = $("d-esc");
+  e.innerHTML = '<span class="kbd">Esc</span> ' + txt;
+  e.classList.add("show");
+}
+$("d-close").addEventListener("click", closeDark);
+$("dmask").addEventListener("click", function(e){ if (e.target === $("dmask")) closeDark(); });
+$("d-esc").addEventListener("click", closeDark);
+$("l-esc").addEventListener("click", function(){ closePack(); });
+$("x-esc").addEventListener("click", function(){ $("xmask").classList.remove("show"); });
+$("b-esc").addEventListener("click", function(){ $("bmask").classList.remove("show"); $("buy-pack-tip").style.display = "none"; });
+$("r-esc").addEventListener("click", function(){ $("rmask").classList.remove("show"); });
+
+function ruleHtml(){
+  var meta = POOLS_META[state.activePool];
+  var r = meta.rates;
+  return '<div class="dwrap">' +
+    '<div class="side"><div class="si on">概率公示</div></div>' +
+    '<div class="mcont">' +
+    '<div class="secbar">规则说明</div>' +
+    '<div class="rules-txt">奖励获取规则如下：<br>' +
+    '使用' + meta.rules.itemName + '进行灵遇，每次灵遇会消耗1个' + meta.rules.itemName + '，概率获得稀有奖励。<br>' +
+    '灵遇<span class="g">' + meta.bigPity + '次必定获得全部金色品质奖励</span>，金色品质奖励不可重复获取。<br>' +
+    meta.rules.purpleRule + '<br>' +
+    '累计灵遇到一定次数时，可额外获得对应的灵遇次数奖励。</div>' +
+    '<div class="secbar" style="margin-top:20px">概率说明（含保底综合概率）</div>' +
+    '<div class="rates">' +
+    '<div class="rate g"><i></i>金色 <span class="rn">' + r.gold.toFixed(2) + '%</span></div>' +
+    '<div class="rate p"><i></i>紫色 <span class="rn">' + r.purple.toFixed(2) + '%</span></div>' +
+    '<div class="rate b"><i></i>蓝色 <span class="rn">' + r.blue.toFixed(2) + '%</span></div>' +
+    "</div>" +
+    "</div></div>";
+}
+function msHtml(){
+  var next = null;
+  for (var i = 0; i < MILESTONES.length; i++) if (!P().claimed[i] && P().totalPulls < MILESTONES[i].need) { next = MILESTONES[i]; break; }
+  var nextTxt = next ? "再灵遇 <b>" + (next.need - P().totalPulls) + "</b> 次可领取下一档奖励" : "";
+  var rows = MILESTONES.map(function(m, i){
+    var got = P().claimed[i];
+    var can = !got && P().totalPulls >= m.need;
+    return '<div class="ms' + (got ? " done" : "") + '">' +
+      '<div class="need">' + m.need + " 次</div>" +
+      '<img src="img/cur_shell.webp">' +
+      '<div class="cnt">相会之契 ×' + m.shells + "</div>" +
+      '<button class="claim" data-i="' + i + '" ' + (can ? "" : "disabled") + ">" + (got ? "已领取" : can ? "领取" : "未达成") + "</button></div>";
+  }).join("");
+  return '<div class="ms-head">当前灵遇次数累计 <b>' + P().totalPulls + "</b> 次<br>" + nextTxt + '</div><div class="ms-row">' + rows + "</div>";
+}
+function bindMs(){
+  $("d-body").querySelectorAll(".claim").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = parseInt(btn.getAttribute("data-i"), 10);
+      var m = MILESTONES[i];
+      if (P().claimed[i] || P().totalPulls < m.need) return;
+      P().claimed[i] = true;
+      var costKey = POOLS_META[state.activePool].currency;
+      state[costKey] += m.shells;
+      save(); renderAll();
+      toast("领取成功：" + POOLS_META[state.activePool].rules.itemName + " ×" + m.shells);
+      openDark("ms");
+    });
+  });
+}
+var HIST_PAGE_SIZE = 6;
+var histPage = 0;
+var histFilter = "jingpo";   /* 当前记录筛选池：jingpo | xuanyou */
+function histName(h){
+  if (h.converted) return {name: h.name + '<span class="dup">重复</span>', count: 1, rarity: "purple"};
+  if (h.name === "残契 ×5") return {name: "残契", count: 5, rarity: "blue"};
+  return {name: h.name, count: 1, rarity: h.rarity};
+}
+function histList(){
+  return (state.history || []).filter(function(h){ return (h.pool || "jingpo") === histFilter; });
+}
+function histHtml(){
+  var list = histList();
+  var totalPages = Math.max(1, Math.ceil(list.length / HIST_PAGE_SIZE));
+  histPage = Math.max(0, Math.min(histPage, totalPages - 1));
+  var rows;
+  if (!list.length) {
+    rows = '<div class="hempty">当前奖池暂无抽奖记录</div>';
+  } else {
+    var start = histPage * HIST_PAGE_SIZE;
+    var items = list.slice(start, start + HIST_PAGE_SIZE);
+    rows = '<table class="htable"><thead><tr><th>奖励名称</th><th>数量</th><th>时间</th></tr></thead><tbody>' +
+      items.map(function(h){
+        var it = histName(h);
+        var d = new Date(h.time);
+        var tm = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate() + " " +
+          String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" + String(d.getSeconds()).padStart(2,"0");
+        return '<tr class="' + it.rarity + '"><td class="nm">' + it.name + '</td><td class="ct">' + it.count + '</td><td class="tm">' + tm + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<div class="hpage"><button id="hp-prev" ' + (histPage === 0 ? "disabled" : "") + '>‹</button>' +
+      "<span>" + (histPage + 1) + "/" + totalPages + "</span>" +
+      '<button id="hp-next" ' + (histPage >= totalPages - 1 ? "disabled" : "") + ">›</button></div>";
+  }
+  var caret = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-left:auto"><path d="M6 9l6 6 6-6"/></svg>';
+  return '<div class="dwrap">' +
+    '<div class="side">' +
+    '<div class="si grp" data-hf="xuanyou">璇晶灵遇 ' + caret + "</div>" +
+    '<div class="si sub' + (histFilter === "xuanyou" ? " on" : "") + '" data-hf="xuanyou">玄清游影</div>' +
+    '<div class="si grp" data-hf="jingpo">晶珀灵遇 ' + caret + "</div>" +
+    '<div class="si sub' + (histFilter === "jingpo" ? " on" : "") + '" data-hf="jingpo">绮霞裁诗</div>' +
+    "</div>" +
+    '<div class="mcont">' + rows +
+    '<div class="hspace"></div>' +
+    '<div class="hfoot center"><span>共 ' + list.length + ' 条 · 仅保留最近 300 条 · 数据保存在本机浏览器</span></div>' +
+    "</div></div>";
+}
+function bindHist(){
+  var prev = $("hp-prev"), next = $("hp-next");
+  if (prev) prev.addEventListener("click", function(){ histPage--; openDark("hist"); });
+  if (next) next.addEventListener("click", function(){ histPage++; openDark("hist"); });
+  document.querySelectorAll("#dmask .side .si").forEach(function(el){
+    el.addEventListener("click", function(){
+      var hf = el.getAttribute("data-hf");
+      if (!hf || histFilter === hf) return;
+      histFilter = hf; histPage = 0;
+      openDark("hist");
+    });
+  });
+}
+/* ================= 折扣礼包 ================= */
+function openPack(){
+  var ps = currentPacks();
+  var wrap = $("packs");
+  wrap.innerHTML = ps.map(function(p){
+    var bought = state.packs[p.id];
+    return '<div class="packc' + (bought ? " bought" : "") + '" data-id="' + p.id + '">' +
+      '<img src="img/' + p.img + '.webp">' +
+      '<div class="veil"><span>本月已购</span></div></div>';
+  }).join("");
+  wrap.querySelectorAll(".packc").forEach(function(el){
+    el.addEventListener("click", function(){
+      var p = ps.find(function(x){ return x.id === el.getAttribute("data-id"); });
+      if (!p) return;
+      if (state.packs[p.id]) { toast("本月限购已用完"); return; }
+      if (state.xj < p.price) {
+        closePack();
+        toast("璇晶不足，请先充值");
+        openRecharge();
+        return;
+      }
+      state.xj -= p.price;
+      state.packs[p.id] = true;
+      var costKey = POOLS_META[state.activePool].currency;
+      state[costKey] += p.shells;
+      save(); renderAll();
+      toast("购买成功：" + POOLS_META[state.activePool].rules.itemName + " ×" + p.shells);
+      /* 当前池子礼包全部购完后隐藏特惠气泡 */
+      if (ps.every(function(x){ return state.packs[x.id]; })){
+        $("pack-tip").style.display = "none";
+        $("buy-pack-tip").style.display = "none";
+      }
+      openPack();
+    });
+  });
+  $("lmask").classList.add("show");
+}
+function closePack(){ $("lmask").classList.remove("show"); }
+$("l-close").addEventListener("click", closePack);
+$("lmask").addEventListener("click", function(e){ if (e.target === $("lmask")) closePack(); });
+/* ================= 兑换（璇晶→晶珀） ================= */
+var exN = 1;
+function openExchange(){
+  exN = state.xj > 0 ? 1 : 0;
+  $("ex-range").max = Math.max(state.xj, 1);
+  setEx(exN);
+  $("xmask").classList.add("show");
+}
+function setEx(n){
+  exN = Math.max(state.xj > 0 ? 1 : 0, Math.min(n, state.xj));
+  $("ex-val").value = exN;
+  $("ex-max").textContent = "/" + state.xj;
+  $("ex-range").value = exN;
+}
+$("ex-range").addEventListener("input", function(){ setEx(parseInt(this.value, 10)); });
+$("ex-val").addEventListener("input", function(){
+  var v = parseInt(this.value, 10);
+  if (isNaN(v)) return;
+  setEx(v);
+});
+$("ex-val").addEventListener("change", function(){
+  var v = parseInt(this.value, 10);
+  if (isNaN(v)) v = 0;
+  setEx(v);
+  this.value = exN;
+});
+$("ex-m100").addEventListener("click", function(){ setEx(exN - 100); });
+$("ex-m1").addEventListener("click", function(){ setEx(exN - 1); });
+$("ex-p1").addEventListener("click", function(){ setEx(exN + 1); });
+$("ex-p100").addEventListener("click", function(){ setEx(exN + 100); });
+$("ex-all").addEventListener("click", function(){ setEx(state.xj); });
+$("ex-cancel").addEventListener("click", function(){ $("xmask").classList.remove("show"); });
+$("x-close").addEventListener("click", function(){ $("xmask").classList.remove("show"); });
+$("xmask").addEventListener("click", function(e){ if (e.target === $("xmask")) $("xmask").classList.remove("show"); });
+$("ex-ok").addEventListener("click", function(){
+  if (exN <= 0 || state.xj < exN) { toast("璇晶不足"); return; }
+  state.xj -= exN;
+  state.crystal += exN;
+  save(); renderAll();
+  toast("兑换成功：晶珀 +" + exN);
+  openExchange();
+});
+/* ================= 购买（按池切换：jingpo 相会之契 / xuanyou 忘形之契） ================= */
+var buyN = 1;
+/* 各池子购买配置（保持与游戏一致：每池都用"买限时称号赠抽奖道具"模式，单价 150） */
+var BUY_META = {
+  jingpo: {
+    title: "购买",
+    titleName: "灵遇·证心(1日)",
+    giftName: "相会之契",
+    giftCur: "shell",
+    payCur: "crystal",
+    payImg: "img/cur_jingpo.webp",
+    payLabel: "晶珀",
+    img: "img/goumai.webp",
+    priceEach: 150,
+  },
+  xuanyou: {
+    title: "购买",
+    titleName: "灵遇·见天地(1日)",
+    giftName: "忘形之契",
+    giftCur: "wfz",
+    payCur: "xj",
+    payImg: "img/cur_xuanjing.webp",
+    payLabel: "璇晶",
+    img: "img/goumai_xy.webp",
+    priceEach: 150,
+  },
+};
+function currentBuy(){ return BUY_META[state.activePool] || BUY_META.jingpo; }
+function renderBuyTexts(){
+  var m = currentBuy();
+  $("buy-title").textContent = m.title;
+  $("buy-img").src = m.img;
+  $("buy-cur-icon").src = m.payImg;
+  /* 购买窗口礼包气泡文案跟随当前池（相会之契/忘形之契） */
+  var g2 = document.querySelector("#buy-pack-tip .g");
+  if (g2) g2.textContent = m.giftName;
+}
+function renderBuyText(){
+  var m = currentBuy();
+  var el = $("buy-text");
+  el.innerHTML = '购买限时称号<b>' + m.titleName + '</b>×' + buyN +
+    '，可获赠<b>' + m.giftName + '</b>×' + buyN + '，可参与灵遇获得奖励';
+  /* 单行自适应：放不下时逐步缩小字号，保证一行内完整显示 */
+  var fs = 20;
+  el.style.fontSize = fs + "px";
+  while (fs > 12 && el.scrollWidth > el.clientWidth) { fs -= 1; el.style.fontSize = fs + "px"; }
+}
+function openBuy(){
+  setBuy(1);
+  renderBuyTexts();
+  $("bmask").classList.add("show");
+  positionBuyPackTip();
+}
+/* 购买窗口礼包气泡定位：因气泡在 body 下 fixed 定位以突破弹窗截断，
+   需按舞台缩放把舞台内按钮坐标换算为视口坐标，显示在礼包按钮右侧 */
+function positionBuyPackTip(){
+  var tip = $("buy-pack-tip");
+  var btn = $("buy-pack");
+  if (!tip || !btn) return;
+  /* 当前池子礼包全部购买后不再显示特惠气泡 */
+  if (state.packs && currentPacks().every(function(p){ return state.packs[p.id]; })){
+    tip.style.display = "none";
+    return;
+  }
+  tip.style.display = "block";
+  var place = function(){
+    var r = btn.getBoundingClientRect();
+    tip.style.left = (r.right + 17) + "px";
+    tip.style.top = (r.top + r.height / 2) + "px";
+    tip.style.transform = "translateY(-50%)";
+  };
+  place();
+  /* dpanel 有 pop 缩放动画（.95→1，180ms），动画期间连续跟随测量，
+     避免打开瞬间只测一次导致气泡错位 */
+  var t0 = (window.performance && performance.now()) || Date.now();
+  (function loop(){
+    place();
+    var now = (window.performance && performance.now()) || Date.now();
+    if (now - t0 < 320 && $("bmask").classList.contains("show")) requestAnimationFrame(loop);
+  })();
+}
+window.addEventListener("resize", function(){
+  if ($("bmask").classList.contains("show")) positionBuyPackTip();
+});
+function setBuy(n){
+  var m = currentBuy();
+  buyN = Math.max(1, Math.min(n, 100));
+  $("buy-val").value = buyN;
+  renderBuyText();
+  var price = buyN * m.priceEach;
+  var bp = $("buy-price");
+  bp.textContent = price;
+  bp.classList.toggle("lack", state[m.payCur] < price);
+  $("buy-range").value = buyN;
+}
+$("buy-range").addEventListener("input", function(){ setBuy(parseInt(this.value, 10)); });
+$("buy-val").addEventListener("input", function(){
+  var v = parseInt(this.value, 10);
+  if (isNaN(v)) return;
+  setBuy(v);
+});
+$("buy-val").addEventListener("change", function(){
+  var v = parseInt(this.value, 10);
+  if (isNaN(v)) v = 1;
+  setBuy(v);
+  this.value = buyN;
+});
+$("buy-m10").addEventListener("click", function(){ setBuy(buyN - 10); });
+$("buy-m1").addEventListener("click", function(){ setBuy(buyN - 1); });
+$("buy-p1").addEventListener("click", function(){ setBuy(buyN + 1); });
+$("buy-p10").addEventListener("click", function(){ setBuy(buyN + 10); });
+$("buy-all").addEventListener("click", function(){ setBuy(100); });
+$("buy-cancel").addEventListener("click", function(){ $("bmask").classList.remove("show"); $("buy-pack-tip").style.display = "none"; });
+$("b-close").addEventListener("click", function(){ $("bmask").classList.remove("show"); $("buy-pack-tip").style.display = "none"; });
+$("bmask").addEventListener("click", function(e){ if (e.target === $("bmask")) { $("bmask").classList.remove("show"); $("buy-pack-tip").style.display = "none"; } });
+$("buy-ok").addEventListener("click", function(){
+  var m = currentBuy();
+  var cost = buyN * m.priceEach;
+  if (state[m.payCur] < cost) { toast(m.payLabel + "不足"); return; }
+  state[m.payCur] -= cost;
+  state[m.giftCur] += buyN;
+  save(); renderAll();
+  $("bmask").classList.remove("show");
+  $("buy-pack-tip").style.display = "none";
+  toast("购买成功：" + m.giftName + " ×" + buyN);
+});
+$("buy-pack").addEventListener("click", function(){
+  $("bmask").classList.remove("show");
+  $("buy-pack-tip").style.display = "none";
+  openPack();
+});
+$("buy-pack-tip").addEventListener("click", function(e){
+  e.stopPropagation();
+  $("bmask").classList.remove("show");
+  $("buy-pack-tip").style.display = "none";
+  openPack();
+});
+/* ================= 璇晶充值 ================= */
+function openRecharge(){
+  var grid = $("rc-grid");
+  grid.innerHTML = RECHARGE.map(function(r, i){
+    return '<div class="rc-card" data-i="' + i + '"><img src="img/' + r.img + '.webp"></div>';
+  }).join("");
+  grid.querySelectorAll(".rc-card").forEach(function(el){
+    el.addEventListener("click", function(){
+      var r = RECHARGE[parseInt(el.getAttribute("data-i"), 10)];
+      state.xj += r.amount;
+      state.crystal += r.bonus;
+      save(); renderAll();
+      toast("模拟充值成功：璇晶 +" + r.amount + (r.bonus ? "，额外赠晶珀 +" + r.bonus : ""));
+    });
+  });
+  $("rmask").classList.add("show");
+}
+$("r-close").addEventListener("click", function(){ $("rmask").classList.remove("show"); });
+$("rmask").addEventListener("click", function(e){ if (e.target === $("rmask")) $("rmask").classList.remove("show"); });
+/* ================= 奖励预览 ================= */
+var pvSel = null;
+function openPreview(){
+  pvSel = null;
+  renderPreview();
+  $("preview").classList.add("show");
+}
+function closePreview(){ $("preview").classList.remove("show"); }
+$("pv-back").addEventListener("click", closePreview);
+$("pv-rule").addEventListener("click", function(){ openDark("rule"); });
+function switchGender(g){
+  state.gender = g; save(); renderAll(); renderPreview();
+}
+$("sw-m").addEventListener("click", function(){ switchGender("male"); });
+$("sw-f").addEventListener("click", function(){ switchGender("female"); });
+function renderPreview(){
+  var g = state.gender;
+  /* 玄清池使用玄清角色立绘，晶珀池使用绮霞角色立绘 */
+  $("pv-char").src = state.activePool === "xuanyou"
+    ? (g === "male" ? "img/char_xy_m.webp" : "img/char_xy_f.webp")
+    : (g === "male" ? "img/char_m.webp" : "img/char_f.webp");
+  document.querySelector("#sw-m img").src = g === "male" ? "img/sw_m_on.webp" : "img/sw_m_off.webp";
+  document.querySelector("#sw-f img").src = g === "female" ? "img/sw_f_on.webp" : "img/sw_f_off.webp";
+  var items = goldPoolOf(g).map(function(it){ return {it: it, rarity: "gold"}; })
+    .concat(POOL_CURRENT().purpleGender[g].map(function(it){ return {it: it, rarity: "purple"}; }))
+    .concat(POOL_CURRENT().purpleShared.map(function(it){ return {it: it, rarity: "purple"}; }))
+    .concat(POOL_CURRENT().blue.map(function(it){ return {it: it, rarity: "blue"}; }));
+  var grid = $("pv-grid");
+  grid.innerHTML = "";
+  items.forEach(function(w){
+    var it = w.it;
+    var owned = w.rarity === "gold" ? P().goldOwned[g].indexOf(it.id) >= 0
+      : w.rarity === "purple" ? (P().purpleOwned[it.id] || 0) > 0
+      : (P().blueOwned[it.id] || 0) > 0;
+    var showOwn = owned && !!it.appearance;
+    var div = document.createElement("div");
+    div.className = "cell" + (pvSel === it.id ? " sel" : "");
+    div.innerHTML = '<img src="img/' + it.img + '.webp">' + (showOwn ? '<span class="own"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : "");
+    div.addEventListener("click", function(){
+      pvSel = it.id;
+      grid.querySelectorAll(".cell").forEach(function(c){ c.classList.remove("sel"); });
+      div.classList.add("sel");
+      showPvInfo(it, w.rarity);
+    });
+    grid.appendChild(div);
+  });
+  $("pv-progress").textContent = P().goldOwned[g].length + "/5";
+  if (!pvSel) {
+    var first = goldPoolOf(g)[0];
+    pvSel = first.id;
+    showPvInfo(first, "gold");
+    grid.children[0].classList.add("sel");
+  } else {
+    var cur = null, cr = "gold";
+    items.forEach(function(w){ if (w.it.id === pvSel) { cur = w.it; cr = w.rarity; } });
+    if (cur) {
+      showPvInfo(cur, cr);
+    } else {
+      var first2 = goldPoolOf(g)[0];
+      pvSel = first2.id;
+      showPvInfo(first2, "gold");
+      grid.querySelectorAll(".cell").forEach(function(c){ c.classList.remove("sel"); });
+      grid.children[0].classList.add("sel");
+    }
+  }
+}
+function showPvInfo(it, rarity){
+  var nm = $("pv-name");
+  nm.textContent = it.name;
+  nm.className = "nm" + (rarity === "purple" ? " purple" : rarity === "blue" ? " blue" : "");
+  var tagrow = $("pv-tagrow");
+  if (it.tag) {
+    tagrow.style.display = "flex";
+    $("pv-tag").textContent = it.tag;
+    $("pv-tag").className = "tag " + (rarity === "gold" ? "t1" : rarity === "purple" ? "t2" : "t3");
+  } else {
+    tagrow.style.display = "none";
+  }
+  $("pv-type").textContent = it.type;
+  var gift = $("pv-gift");
+  /* 时装散件赠礼图（zengli_xy_outfit_m / zengli_xy_acc 等带 _m 后缀的赠礼）只在男性时显示 */
+  var showGift = it.gift && !(state.gender === "female" && /_m(\.|$)|_m_/.test(it.gift));
+  if (showGift) {
+    gift.src = "img/" + it.gift + ".webp";
+    gift.style.display = "block";
+    gift.style.height = it.gift === "zengli3" ? "84px" : "72px";
+    gift.style.width = "auto";
+  } else {
+    gift.style.display = "none";
+  }
+  $("pv-desc").textContent = it.desc || "";
+  $("pv-leixing").style.display = it.appearance ? "block" : "none";
+  var isGold = rarity === "gold";
+  document.querySelector(".pv-collect").style.display = isGold ? "flex" : "none";
+  document.querySelector(".pv-zengli").style.display = isGold ? "block" : "none";
+  // 内容较多时整体上移，避免内部滚动
+  var info = document.querySelector(".pv-info");
+  info.style.top = "520px";
+  requestAnimationFrame(function(){
+    var h = info.offsetHeight;
+    var bottomLimit = 1040;
+    if (520 + h > bottomLimit) {
+      info.style.top = Math.max(90, bottomLimit - h) + "px";
+    }
+  });
+}
+/* ================= 事件绑定 ================= */
+$("pull1").addEventListener("click", function(){ doPull(1); });
+$("pull10").addEventListener("click", function(){ doPull(10); });
+$("rv-pull1").addEventListener("click", function(){ doPull(1); });
+$("rv-pull10").addEventListener("click", function(){ doPull(10); });
+$("cbx-skip").addEventListener("click", function(){ state.skip = !state.skip; save(); renderAll(); });
+$("cbx-male").addEventListener("click", function(){
+  state.gender = state.gender === "male" ? "female" : "male";
+  save(); renderAll();
+});
+$("btn-exchange").addEventListener("click", function(){ toast("模拟器暂不支持残契兑换"); });
+$("btn-ms").addEventListener("click", function(){ openDark("ms"); });
+$("btn-pack").addEventListener("click", openPack);
+$("pack-tip").addEventListener("click", openPack);
+$("btn-hist").addEventListener("click", function(){ histFilter = state.activePool || "jingpo"; histPage = 0; openDark("hist"); });
+$("btn-pool").addEventListener("click", openPreview);
+$("outfit-card").addEventListener("click", function(){
+  /* 提示跟随当前奖池名称，避免玄清池误显示绮霞裁诗 */
+  toast("已选中奖池【" + POOLS_META[state.activePool].name + "】");
+});
+$("tab-jingpo").addEventListener("click", function(){ switchPool("jingpo"); });
+$("tab-xuanyou").addEventListener("click", function(){ switchPool("xuanyou"); });
+$("c-rollcur-plus").addEventListener("click", openBuy);
+$("add-crystal").addEventListener("click", openExchange);
+$("add-xj").addEventListener("click", openRecharge);
+$("rv-rollcur-plus").addEventListener("click", openBuy);
+$("rv-add-crystal").addEventListener("click", openExchange);
+$("rv-add-xj").addEventListener("click", openRecharge);
+$("btn-reset").addEventListener("click", function(){
+  if (!confirm("确定要重置模拟器吗？所有货币、图鉴与记录都将清空。")) return;
+  state = freshState();
+  histPage = 0;
+  save(); renderAll();
+  toast("已重置模拟器");
+});
+$("btn-lucky").addEventListener("click", function(){
+  state.lucky = !state.lucky;
+  save(); renderLucky();
+  toast(state.lucky ? "欧皇模式已开启：金色/紫色概率大幅提升" : "欧皇模式已关闭");
+});
+$("btn-home").addEventListener("click", goHome);
+$("home-mark").addEventListener("click", goHome);
+document.addEventListener("keydown", function(e){
+  var k = e.key;
+  if (k === "Escape") {
+    if ($("dmask").classList.contains("show")) { closeDark(); return; }
+    if ($("lmask").classList.contains("show")) { closePack(); return; }
+    if ($("xmask").classList.contains("show")) { $("xmask").classList.remove("show"); return; }
+    if ($("bmask").classList.contains("show")) { $("bmask").classList.remove("show"); $("buy-pack-tip").style.display = "none"; return; }
+    if ($("rmask").classList.contains("show")) { $("rmask").classList.remove("show"); return; }
+    if ($("reveal").classList.contains("show")) { closeReveal(); return; }
+    if ($("preview").classList.contains("show")) { closePreview(); return; }
+    goHome();
+    return;
+  }
+  if ($("reveal").classList.contains("show")) {
+    if (k === "g" || k === "G") { doPull(1); return; }
+  }
+  var modalOpen = $("dmask").classList.contains("show") || $("lmask").classList.contains("show") ||
+    $("xmask").classList.contains("show") || $("bmask").classList.contains("show") || $("rmask").classList.contains("show") ||
+    $("preview").classList.contains("show") || $("reveal").classList.contains("show");
+  if (modalOpen) return;
+  if (k === "a" || k === "A") { switchPool("xuanyou"); return; }
+  if (k === "d" || k === "D") { switchPool("jingpo"); return; }
+});
+/* ================= 星空 ================= */
+(function(){
+  var box = $("stars");
+  for (var i = 0; i < 130; i++) {
+    var s = document.createElement("div");
+    s.className = "star";
+    var size = Math.random() < 0.85 ? 2 : 3;
+    s.style.width = size + "px"; s.style.height = size + "px";
+    s.style.left = (Math.random() * 1920) + "px";
+    s.style.top = (Math.random() * 1080) + "px";
+    s.style.animationDelay = (Math.random() * 3) + "s";
+    s.style.animationDuration = (2 + Math.random() * 3) + "s";
+    box.appendChild(s);
+  }
+})();
+/* ================= 初始化 ================= */
+/* 启动读条：全量预加载图片资源，全部就绪后再进入主页，避免首次打开预览/灵遇结果时空白 */
+(function boot(){
+  var res = ["img/bg.jpg", "img/revealbg.jpg", "img/char_f.webp", "img/char_m.webp", "img/char_xy_f.webp", "img/char_xy_m.webp", "img/outfit_card.webp",
+    "img/cur_shell.webp", "img/cur_jingpo.webp", "img/cur_xuanjing.webp", "img/cur_wfz.webp",
+    "img/ic_dh.webp", "img/ic_jl.webp",
+    "img/ic_lb.webp", "img/goumai.webp", "img/goumai_xy.webp", "img/leixing.webp", "img/zengli.webp", "img/zengli2.webp", "img/zengli3.webp",
+    "img/zengli_xy_main.webp", "img/zengli_xy_outfit_m.webp", "img/zengli_xy_acc.webp",
+    "img/sw_m_off.webp", "img/sw_m_on.webp", "img/sw_f_off.webp", "img/sw_f_on.webp",
+    "img/rc1.webp", "img/rc2.webp", "img/rc3.webp", "img/rc4.webp", "img/rc5.webp", "img/rc6.webp", "img/rc7.webp", "img/rc8.webp",
+    "img/pack1.webp", "img/pack2.webp", "img/pack3.webp", "img/pack_xy1.webp", "img/pack_xy4.webp"];
+  // 玄清池资源（启用对应池子才需要预加载，避免初次加载过慢；安全起见一次性加载）
+  res.push("img/outfit_card_xy.webp");     // 占位，玄清池服装卡（待上传）
+  // 玄清池主页角色图临时共用 char_f/m.webp（不在 boot 加载占位）
+  function addImg(x){ if (x && x.img) res.push("img/" + x.img + ".webp"); }
+  ["female", "male"].forEach(function(g){
+    ["jingpo", "xuanyou"].forEach(function(pid){
+      _POOL_DATA[pid].gold[g].forEach(addImg);
+      _POOL_DATA[pid].purpleGender[g].forEach(addImg);
+    });
+  });
+  ["jingpo", "xuanyou"].forEach(function(pid){
+    _POOL_DATA[pid].purpleShared.forEach(addImg);
+    _POOL_DATA[pid].blue.forEach(addImg);
+  });
+  res = res.filter(function(v, i){ return res.indexOf(v) === i; });
+
+  var total = res.length, done = 0;
+  var fill = $("ld-fill"), pct = $("ld-pct");
+  function tick(){
+    done++;
+    var p = Math.round(done / total * 100);
+    if (fill) fill.style.width = p + "%";
+    if (pct) pct.textContent = p + "%";
+    if (done >= total) finishLoad();
+  }
+  function finishLoad(){
+    var ld = $("loader");
+    if (!ld) return;
+    ld.style.transition = "opacity .35s ease";
+    ld.style.opacity = "0";
+    setTimeout(function(){ if (ld.parentNode) ld.parentNode.removeChild(ld); }, 380);
+  }
+  res.forEach(function(src){
+    var im = new Image();
+    im.onload = tick;
+    im.onerror = tick;
+    im.src = src;
+  });
+})();
+
+checkMonthReset();
+fit();
+checkOrientation();
+$("rotate-go").addEventListener("click", function(){
+  rotDismissed = true;
+  checkOrientation();
+  fit();
+});
+renderAll();
+
+(function(){
+  document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("keydown", function(e){
+    var k = e.key;
+    if (k === "F12") { e.preventDefault(); return; }
+    if (e.ctrlKey && (k === "u" || k === "U" || k === "s" || k === "S")) { e.preventDefault(); return; }
+    if (e.ctrlKey && e.shiftKey && (k === "i" || k === "I" || k === "j" || k === "J" || k === "c" || k === "C")) { e.preventDefault(); return; }
+  });
+})();
+</script>
+</body>
+</html>
