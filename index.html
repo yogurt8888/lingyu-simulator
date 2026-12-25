@@ -400,7 +400,6 @@ img{pointer-events:none}
 .rv-pulls{position:absolute;left:0;top:746px;width:1920px;display:flex;gap:26px;justify-content:center}
 .rv-note{position:absolute;left:0;top:844px;width:1920px;text-align:center;font-size:20px;line-height:1.8;
   color:#fff;font-weight:500;letter-spacing:.5px;text-shadow:0 2px 8px rgba(15,40,95,.95),0 0 3px rgba(15,40,95,.8)}
-.rv-note .lnkurl{color:#ffe6ad;font-weight:700}
 .rv-share{position:absolute;right:26px;bottom:56px;display:flex;align-items:center;gap:10px;cursor:pointer;
   font-size:20px;color:#e8eefb;z-index:6}
 .rv-share svg{width:34px;height:34px;color:#e8eefb}
@@ -630,7 +629,7 @@ img{pointer-events:none}
       <button class="pbtn silver" id="rv-pull1">灵遇一次<img src="img/cur_shell.webp"><span class="c">1</span></button>
       <button class="pbtn gold" id="rv-pull10">灵遇十次<img src="img/cur_shell.webp"><span class="c">10</span></button>
     </div>
-    <div class="rv-note">本页面为王者荣耀世界居所助手灵遇模拟器生成，并非游戏内真实抽取<br><span class="lnkurl">https://jusuo.playmmo.cn/lingyu</span></div>
+    <div class="rv-note">本页面为王者荣耀世界居所助手灵遇模拟器生成，并非游戏内真实抽取</div>
     <div class="rv-share" id="rv-share">分享 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></div>
     <div class="rv-hints"><span class="kbd">G</span> 灵遇一次 <span class="kbd">Esc</span> 返回</div>
   </div>
@@ -1451,15 +1450,12 @@ function shareResult(){
       });
     });
     // 保底文案：分享图统一隐藏（避免残留文案）
-    // 底部模拟器声明（紧靠上方奖励：第二行 oy=507+105 名称底≈635，disclaimer 在 670，URL 在 702）
+    // 底部模拟器声明（紧靠上方奖励下方）
     g.textAlign = "center";
     g.font = "500 20px 'Microsoft YaHei',sans-serif";
     g.fillStyle = "#ffffff";
     g.shadowColor = "rgba(15,40,95,.95)"; g.shadowBlur = 10;
     g.fillText("本页面为王者荣耀世界居所助手灵遇模拟器生成，并非游戏内真实抽取", 960, 790);
-    g.font = "700 20px 'Microsoft YaHei',sans-serif";
-    g.fillStyle = "#ffe6ad";
-    g.fillText("https://jusuo.playmmo.cn/lingyu", 960, 822);
     g.shadowBlur = 0;
     g.textAlign = "left";
     // 输出：优先复制到剪贴板，失败则下载
